@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Create Course' if mode == 'create' else 'Edit Course' }}{% endblock %}
+{% block page_title %}{{ 'Create New Course' if mode == 'create' else 'Edit Course: ' + course.code }}{% endblock %}
+{% block page_subtitle %}Configure academic course metadata{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="ev-card p-4">
+            <form method="post" novalidate>
+                {{ form.hidden_tag() }}
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        {{ form.code.label(class="form-label") }}
+                        {{ form.code(class="form-control", placeholder="CS301") }}
+                        {% for e in form.code.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-8">
+                        {{ form.title.label(class="form-label") }}
+                        {{ form.title(class="form-control", placeholder="Data Structures & Algorithms") }}
+                        {% for e in form.title.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.department.label(class="form-label") }}
+                        {{ form.department(class="form-select") }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form.semester.label(class="form-label") }}
+                        {{ form.semester(class="form-control", type="number", min=1, max=10) }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form.credits.label(class="form-label") }}
+                        {{ form.credits(class="form-control", type="number", min=1, max=10) }}
+                    </div>
+                    <div class="col-12">
+                        {{ form.description.label(class="form-label") }}
+                        {{ form.description(class="form-control", rows=3) }}
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check form-switch">
+                            {{ form.is_active(class="form-check-input") }}
+                            {{ form.is_active.label(class="form-check-label") }}
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{{ url_for('admin.courses') }}" class="btn btn-ev-ghost">Cancel</a>
+                    {{ form.submit(class="btn btn-ev-primary px-4") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

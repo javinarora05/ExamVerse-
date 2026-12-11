@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Slot Roster — {{ slot.slot_code }}{% endblock %}
+{% block page_title %}Booked Students — {{ slot.slot_code }}{% endblock %}
+{% block page_subtitle %}{{ slot.examination.title }} · {{ slot.slot_date }} {{ slot.start_time.strftime('%H:%M') }}–{{ slot.end_time.strftime('%H:%M') }} · {{ slot.venue }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{{ url_for('examiner.slots') }}" class="btn btn-ev-ghost btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to My Slots</a>
+</div>
+
+{% if bookings %}
+<div class="ev-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table ev-table">
+            <thead>
+                <tr>
+                    <th>Booking Ref</th>
+                    <th>Student</th>
+                    <th>Roll / Dept</th>
+                    <th>Status</th>
+                    <th>Evaluation</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td class="fw-bold text-info">{{ b.booking_reference }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ b.student.full_name }}</div>
+                        <div class="small text-secondary">{{ b.student.user_code }} · {{ b.student.email }}</div>
+                    </td>
+                    <td class="small">
+                        {% if b.student.student_profile %}
+                            {{ b.student.student_profile.roll_number }} · {{ b.student.student_profile.department }}
+                        {% endif %}
+                    </td>
+                    <td><span class="ev-badge ev-badge-{{ 'success' if b.status in ('BOOKED', 'COMPLETED') else 'cyan' }}">{{ b.status }}</span></td>
+                    <td>
+                        {% if b.evaluation %}
+                            <span class="ev-badge ev-badge-purple">{{ b.evaluation.total_marks }}/{{ b.evaluation.max_marks }} ({{ b.evaluation.grade }})</span>
+                        {% else %}
+                            <span class="ev-badge ev-badge-warning">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if b.evaluation is none %}
+                            <a href="{{ url_for('examiner.evaluate_student', booking_id=b.id) }}" class="btn btn-ev-primary btn-sm">Evaluate</a>
+                        {% else %}
+                            <span class="small text-secondary">Submitted</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="ev-empty-state">
+    <i class="bi bi-people"></i>
+    <h2 class="h5">No Students Booked Yet</h2>
+    <p class="text-secondary mb-0">Students who reserve seats in {{ slot.slot_code }} will appear here for evaluation.</p>
+</div>
+{% endif %}
+{% endblock %}

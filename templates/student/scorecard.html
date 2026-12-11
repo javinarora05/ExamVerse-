@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Scorecard — {{ evaluation.examination.exam_code }}{% endblock %}
+{% block page_title %}Official Examination Scorecard{% endblock %}
+{% block page_subtitle %}Verified assessment record from EXAMVERSE{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+    <a href="{{ url_for('student.results') }}" class="btn btn-ev-ghost btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Results</a>
+    <button type="button" onclick="window.print()" class="btn btn-ev-cyan btn-sm"><i class="bi bi-printer me-1"></i>Print / Save PDF</button>
+</div>
+
+<div class="ev-card p-4 p-md-5 mx-auto" style="max-width: 820px;">
+    <div class="d-flex justify-content-between align-items-start border-bottom border-secondary border-opacity-25 pb-4 mb-4">
+        <div>
+            <div class="small text-uppercase text-info fw-bold">EXAMVERSE OFFICIAL SCORECARD</div>
+            <h2 class="h3 ev-display-font mt-1 mb-0">{{ evaluation.examination.title }}</h2>
+            <div class="small text-secondary">{{ evaluation.examination.exam_code }} · {{ evaluation.examination.course.code }} — {{ evaluation.examination.course.title }}</div>
+        </div>
+        <div class="text-end">
+            <span class="ev-badge ev-badge-purple fs-5">Grade {{ evaluation.grade }}</span>
+            <div class="small text-secondary mt-2">{{ evaluation.evaluated_at.strftime('%Y-%m-%d') }}</div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4 small">
+        <div class="col-md-4">
+            <div class="text-secondary">Student Name</div>
+            <div class="fw-semibold">{{ evaluation.student.full_name }}</div>
+        </div>
+        <div class="col-md-4">
+            <div class="text-secondary">Roll Number / Code</div>
+            <div class="fw-semibold">{{ evaluation.student.student_profile.roll_number if evaluation.student.student_profile else evaluation.student.user_code }}</div>
+        </div>
+        <div class="col-md-4">
+            <div class="text-secondary">Examiner</div>
+            <div class="fw-semibold">{{ evaluation.examiner.full_name }}</div>
+        </div>
+    </div>
+
+    {% if evaluation.criterion_scores %}
+    <div class="table-responsive mb-4">
+        <table class="table ev-table">
+            <thead>
+                <tr><th>Rubric Criterion</th><th>Marks Awarded</th><th>Max Marks</th><th>Comment</th></tr>
+            </thead>
+            <tbody>
+                {% for cs in evaluation.criterion_scores %}
+                <tr>
+                    <td class="fw-semibold">{{ cs.rubric.criterion_name }}</td>
+                    <td>{{ cs.marks_awarded }}</td>
+                    <td>{{ cs.rubric.max_marks }}</td>
+                    <td class="small text-secondary">{{ cs.comment or '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 d-flex justify-content-between align-items-center mb-3">
+        <span class="fw-semibold">Final Score</span>
+        <span class="h4 mb-0 ev-display-font text-info">{{ evaluation.total_marks }} / {{ evaluation.max_marks }} ({{ evaluation.percentage }}%)</span>
+    </div>
+
+    <div>
+        <div class="small text-secondary fw-semibold">Examiner Remarks</div>
+        <p class="mb-0 mt-1">{{ evaluation.remarks }}</p>
+    </div>
+</div>
+{% endblock %}

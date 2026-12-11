@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Assigned Examinations{% endblock %}
+{% block page_title %}Assigned Examinations{% endblock %}
+{% block page_subtitle %}Review exam details, rubrics, and slot creation windows{% endblock %}
+
+{% block content %}
+{% if assigned_exams %}
+<div class="row g-4">
+    {% for exam in assigned_exams %}
+    <div class="col-lg-6">
+        <div class="ev-card ev-card-hover p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="ev-badge ev-badge-cyan">{{ exam.exam_type }}</span>
+                <span class="ev-badge ev-badge-{{ 'success' if exam.can_create_slots(now) else 'warning' }}">
+                    {{ 'Slot Creation Open' if exam.can_create_slots(now) else 'Slot Creation Closed' }}
+                </span>
+            </div>
+            <h2 class="h5 ev-display-font mb-1">{{ exam.title }}</h2>
+            <div class="small text-secondary mb-3">{{ exam.exam_code }} · {{ exam.course.code }} — {{ exam.course.title }}</div>
+            <p class="small text-secondary">{{ exam.description or 'No description provided.' }}</p>
+
+            <div class="small border-top border-secondary border-opacity-25 pt-3 mt-3">
+                <div class="fw-semibold text-info mb-1">Rubric Criteria ({{ exam.rubrics|length }})</div>
+                {% for r in exam.rubrics %}
+                <div class="d-flex justify-content-between text-secondary">
+                    <span>{{ r.display_order }}. {{ r.criterion_name }}</span>
+                    <span>{{ r.max_marks }} marks</span>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="small text-secondary mt-3">
+                Window: {{ exam.slot_creation_start.strftime('%Y-%m-%d %H:%M') }} → {{ exam.slot_creation_end.strftime('%Y-%m-%d %H:%M') }} UTC
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="ev-empty-state">
+    <i class="bi bi-clipboard2-x"></i>
+    <h2 class="h5">No Assigned Examinations</h2>
+    <p class="text-secondary mb-0">An administrator will assign examinations to you once approved.</p>
+</div>
+{% endif %}
+{% endblock %}

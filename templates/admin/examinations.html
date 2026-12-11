@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Examinations{% endblock %}
+{% block page_title %}Examinations Control{% endblock %}
+{% block page_subtitle %}Configure types, timelines, rubrics, and examiner assignments{% endblock %}
+
+{% block content %}
+<div class="ev-card p-4 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label">Search</label>
+            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Exam code, title, or course...">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Exam Type</label>
+            <select name="exam_type" class="form-select">
+                <option value="">All Types</option>
+                {% for et in exam_types %}
+                <option value="{{ et }}" {{ 'selected' if exam_type == et }}>{{ et }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select">
+                <option value="">All</option>
+                {% for st in ['Draft', 'Active', 'Completed', 'Archived'] %}
+                <option value="{{ st }}" {{ 'selected' if status == st }}>{{ st }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2 justify-content-md-end">
+            <button type="submit" class="btn btn-ev-ghost">Filter</button>
+            <a href="{{ url_for('admin.create_examination') }}" class="btn btn-ev-primary">
+                <i class="bi bi-plus-lg me-1"></i>Create Exam
+            </a>
+        </div>
+    </form>
+</div>
+
+{% if examinations %}
+<div class="row g-3">
+    {% for exam in examinations %}
+    {% set total_cap = exam.slots|sum(attribute='max_capacity') %}
+    {% set avail_cap = exam.slots|sum(attribute='available_seats') %}
+    {% set fill_pct = (((total_cap - avail_cap) / total_cap) * 100)|round|int if total_cap > 0 else 0 %}
+    <div class="col-md-6 col-xl-4">
+        <div class="ev-card ev-card-hover p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="ev-badge ev-badge-cyan">{{ exam.exam_type }}</span>
+                <span class="ev-badge ev-badge-{{ 'success' if exam.status == 'Active' else ('purple' if exam.status == 'Completed' else 'muted') }}">
+                    {% if exam.status == 'Active' %}<span class="ev-live-dot"></span>{% endif %}
+                    {{ exam.status }}
+                </span>
+            </div>
+            <h2 class="h5 ev-display-font mb-1">{{ exam.title }}</h2>
+            <div class="small text-secondary mb-3">{{ exam.exam_code }} · {{ exam.course.code }} — {{ exam.course.title }}</div>
+
+            <div class="small d-grid gap-1 mb-3 text-secondary">
+                <div><i class="bi bi-trophy me-2 text-info"></i>Marks: {{ exam.max_marks }} (Pass {{ exam.passing_marks }})</div>
+                <div><i class="bi bi-calendar-range me-2 text-info"></i>Booking: {{ exam.booking_start.strftime('%b %d %H:%M') }} → {{ exam.booking_end.strftime('%b %d %H:%M') }}</div>
+                <div>
+                    <i class="bi bi-toggles me-2 text-info"></i>
+                    Slots: <strong class="text-{{ 'success' if exam.slot_creation_open else 'danger' }}">{{ 'Open' if exam.slot_creation_open else 'Closed' }}</strong> ·
+                    Book: <strong class="text-{{ 'success' if exam.booking_open else 'danger' }}">{{ 'Open' if exam.booking_open else 'Closed' }}</strong>
+                </div>
+            </div>
+
+            {% if total_cap > 0 %}
+            <div class="mb-3">
+                <div class="d-flex justify-content-between small text-secondary mb-1">
+                    <span>Seat Occupancy</span>
+                    <span>{{ total_cap - avail_cap }} / {{ total_cap }}</span>
+                </div>
+                <div class="ev-meter">
+                    <div class="ev-meter-fill" style="width: {{ fill_pct }}%;"></div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="mt-auto pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+                <span class="small text-secondary">{{ exam.slots|length }} slots · {{ exam.rubrics|length }} rubrics</span>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('admin.edit_examination', exam_id=exam.id) }}" class="btn btn-ev-ghost btn-sm">Edit</a>
+                    <a href="{{ url_for('admin.examination_detail', exam_id=exam.id) }}" class="btn btn-ev-primary btn-sm">Control Hub</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="ev-empty-state">
+    <i class="bi bi-cpu"></i>
+    <h2 class="h5">No Examinations Matched</h2>
+    <p class="text-secondary mb-3">Adjust filters or create a new examination.</p>
+    <a href="{{ url_for('admin.create_examination') }}" class="btn btn-ev-primary">Create Examination</a>
+</div>
+{% endif %}
+{% endblock %}

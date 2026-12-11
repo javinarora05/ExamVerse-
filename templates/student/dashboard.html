@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block page_title %}Student Arena{% endblock %}
+{% block page_subtitle %}Browse upcoming examinations, manage slot reservations, and view scorecards{% endblock %}
+
+{% block content %}
+<div class="ev-card p-4 mb-4 ev-animate-in">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+            <span class="ev-badge ev-badge-success mb-2"><span class="ev-live-dot"></span>ARENA ACTIVE</span>
+            <h2 class="h4 ev-display-font fw-bold mb-1">Welcome back, {{ current_user.full_name }}</h2>
+            <p class="small text-secondary mb-0">
+                {{ stats.available_slots }} open seat pool(s) across {{ stats.available_examinations }} active examination(s). Reserve your session before windows close.
+            </p>
+        </div>
+        <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
+            <a href="{{ url_for('student.schedule') }}" class="btn btn-ev-ghost btn-sm"><i class="bi bi-calendar-event me-1"></i>My Schedule</a>
+            <a href="{{ url_for('student.examinations') }}" class="btn btn-ev-cyan btn-sm"><i class="bi bi-controller me-1"></i>Browse Exams</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4 ev-animate-in ev-delay-1">
+    <div class="col-6 col-md-3">
+        <div class="ev-stat-card">
+            <span class="ev-stat-icon mb-2"><i class="bi bi-controller"></i></span>
+            <div class="ev-stat-value">{{ stats.available_examinations }}</div>
+            <div class="ev-stat-label">Active Exams</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="ev-stat-card">
+            <span class="ev-stat-icon cyan mb-2"><i class="bi bi-calendar2-check"></i></span>
+            <div class="ev-stat-value">{{ stats.available_slots }}</div>
+            <div class="ev-stat-label">Open Slots</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="ev-stat-card">
+            <span class="ev-stat-icon amber mb-2"><i class="bi bi-ticket-detailed"></i></span>
+            <div class="ev-stat-value">{{ stats.booked_slots }}</div>
+            <div class="ev-stat-label">Active / Done Bookings</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="ev-stat-card">
+            <span class="ev-stat-icon emerald mb-2"><i class="bi bi-trophy"></i></span>
+            <div class="ev-stat-value">{{ stats.published_results }}</div>
+            <div class="ev-stat-label">Published Results</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 ev-animate-in ev-delay-2">
+    <div class="col-lg-7">
+        <div class="ev-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 ev-display-font mb-0"><i class="bi bi-lightning text-info me-2"></i>Available Examinations</h2>
+                <a href="{{ url_for('student.examinations') }}" class="btn btn-ev-primary btn-sm">Browse All</a>
+            </div>
+            {% if active_exams %}
+                <div class="d-grid gap-3">
+                {% for exam in active_exams %}
+                    {% set total_cap = exam.slots|sum(attribute='max_capacity') %}
+                    {% set avail_cap = exam.slots|sum(attribute='available_seats') %}
+                    {% set booked_pct = (((total_cap - avail_cap) / total_cap) * 100)|round|int if total_cap > 0 else 0 %}
+                    <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25">
+                        <div class="d-flex justify-content-between align-items-center gap-3">
+                            <div>
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="ev-badge ev-badge-cyan">{{ exam.exam_type }}</span>
+                                    <span class="small text-secondary">{{ exam.course.code }}</span>
+                                </div>
+                                <div class="fw-semibold">{{ exam.title }}</div>
+                                <div class="small text-secondary">Booking closes: {{ exam.booking_end.strftime('%b %d, %Y %H:%M') }} UTC</div>
+                            </div>
+                            <a href="{{ url_for('student.examination_detail', exam_id=exam.id) }}" class="btn btn-ev-cyan btn-sm text-nowrap">View Slots</a>
+                        </div>
+                        {% if total_cap > 0 %}
+                        <div class="mt-2 pt-2 border-top border-secondary border-opacity-25">
+                            <div class="d-flex justify-content-between small text-secondary mb-1">
+                                <span>Seat Telemetry</span>
+                                <span>{{ avail_cap }} of {{ total_cap }} seats available</span>
+                            </div>
+                            <div class="ev-meter">
+                                <div class="ev-meter-fill" style="width: {{ booked_pct }}%;"></div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}
+                <p class="small text-secondary mb-0">No active examinations at the moment.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="ev-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 ev-display-font mb-0"><i class="bi bi-calendar-event text-info me-2"></i>Upcoming Schedule</h2>
+                <a href="{{ url_for('student.schedule') }}" class="btn btn-ev-ghost btn-sm">Full Schedule</a>
+            </div>
+            {% if upcoming_bookings %}
+                <div class="d-grid gap-2">
+                {% for b in upcoming_bookings %}
+                    <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25">
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-semibold">{{ b.examination.title }}</span>
+                            <span class="ev-badge ev-badge-success">{{ b.status }}</span>
+                        </div>
+                        <div class="small text-info mt-1">{{ b.slot.slot_date.strftime('%b %d') }} · {{ b.slot.start_time.strftime('%H:%M') }}–{{ b.slot.end_time.strftime('%H:%M') }}</div>
+                        <div class="small text-secondary">{{ b.slot.venue }} · {{ b.slot.examiner.full_name }}</div>
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}
+                <p class="small text-secondary mb-0">No upcoming scheduled sessions.</p>
+            {% endif %}
+        </div>
+
+        <div class="ev-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 ev-display-font mb-0"><i class="bi bi-trophy text-warning me-2"></i>Latest Results</h2>
+                <a href="{{ url_for('student.results') }}" class="btn btn-ev-ghost btn-sm">All Results</a>
+            </div>
+            {% if published_results %}
+                <div class="d-grid gap-2">
+                {% for ev in published_results %}
+                    <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-semibold">{{ ev.examination.title }}</div>
+                            <div class="small text-secondary">{{ ev.total_marks }} / {{ ev.max_marks }} ({{ ev.percentage }}%)</div>
+                        </div>
+                        <span class="ev-badge ev-badge-purple">{{ ev.grade }}</span>
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}
+                <p class="small text-secondary mb-0">No published results yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

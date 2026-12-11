@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}All Examination Slots{% endblock %}
+{% block page_title %}All Examination Slots{% endblock %}
+{% block page_subtitle %}Monitor slot capacity and reassign examiners in exceptional situations{% endblock %}
+
+{% block content %}
+<div class="ev-card p-4 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label">Filter by Examination</label>
+            <select name="exam_id" class="form-select">
+                <option value="">All Examinations</option>
+                {% for e in exams %}
+                <option value="{{ e.id }}" {{ 'selected' if selected_exam_id == e.id }}>{{ e.exam_code }} — {{ e.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-ev-primary">Filter</button>
+            <a href="{{ url_for('admin.slots') }}" class="btn btn-ev-ghost">Reset</a>
+        </div>
+    </form>
+</div>
+
+{% if slots %}
+<div class="ev-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table ev-table">
+            <thead>
+                <tr>
+                    <th>Slot Code</th>
+                    <th>Examination</th>
+                    <th>Examiner</th>
+                    <th>Schedule & Venue</th>
+                    <th>Seats</th>
+                    <th>Status</th>
+                    <th class="text-end">Admin Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in slots %}
+                <tr>
+                    <td class="fw-bold text-info">{{ s.slot_code }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ s.examination.title }}</div>
+                        <div class="small text-secondary">{{ s.examination.exam_code }}</div>
+                    </td>
+                    <td>{{ s.examiner.full_name }}</td>
+                    <td class="small">
+                        <div>{{ s.slot_date.strftime('%Y-%m-%d') }} · {{ s.start_time.strftime('%H:%M') }}–{{ s.end_time.strftime('%H:%M') }}</div>
+                        <div class="text-secondary">{{ s.venue }}</div>
+                    </td>
+                    <td>
+                        <span class="fw-semibold">{{ s.available_seats }}</span> / {{ s.max_capacity }} free
+                    </td>
+                    <td>
+                        <span class="ev-badge ev-badge-{{ 'success' if s.status == 'OPEN' else ('danger' if s.status == 'FULL' else 'muted') }}">
+                            {{ s.status }}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <a href="{{ url_for('admin.reassign_slot', slot_id=s.id) }}" class="btn btn-ev-ghost btn-sm">
+                            Reassign Examiner
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="ev-empty-state">
+    <i class="bi bi-calendar2-x"></i>
+    <h2 class="h5">No Examination Slots Found</h2>
+</div>
+{% endif %}
+{% endblock %}

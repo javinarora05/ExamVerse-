@@ -1,0 +1,72 @@
+<nav class="nav flex-column">
+    {% if current_user.is_admin %}
+        <div class="ev-nav-section">Admin Control</div>
+        <a class="ev-nav-link {{ 'active' if request.endpoint == 'admin.dashboard' }}" href="{{ url_for('admin.dashboard') }}">
+            <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+        </a>
+        <a class="ev-nav-link {{ 'active' if request.endpoint and 'course' in request.endpoint }}" href="{{ url_for('admin.courses') }}">
+            <i class="bi bi-journal-code"></i><span>Courses</span>
+        </a>
+        <a class="ev-nav-link {{ 'active' if request.endpoint and 'examination' in request.endpoint }}" href="{{ url_for('admin.examinations') }}">
+            <i class="bi bi-cpu"></i><span>Examinations</span>
+        </a>
+        <div class="ev-nav-section">Directory & Access</div>
+        <a class="ev-nav-link {{ 'active' if request.endpoint == 'admin.examiners' }}" href="{{ url_for('admin.examiners') }}">
+            <i class="bi bi-person-check"></i><span>Examiners</span>
+        </a>
+        <a class="ev-nav-link {{ 'active' if request.endpoint == 'admin.students' }}" href="{{ url_for('admin.students') }}">
+            <i class="bi bi-mortarboard"></i><span>Students</span>
+        </a>
+        <a class="ev-nav-link {{ 'active' if request.endpoint == 'admin.search' }}" href="{{ url_for('admin.search') }}">
+            <i class="bi bi-search"></i><span>Global Search</span>
+        </a>
+        <div class="ev-nav-section">Operations</div>
+        <a class="ev-nav-link {{ 'active' if request.endpoint and 'slot' in request.endpoint }}" href="{{ url_for('admin.slots') }}">
+            <i class="bi bi-calendar2-week"></i><span>All Slots</span>
+        </a>
+        <a class="ev-nav-link {{ 'active' if request.endpoint and 'booking' in request.endpoint }}" href="{{ url_for('admin.bookings') }}">
+            <i class="bi bi-ticket-perforated"></i><span>All Bookings</span>
+        </a>
+        <a class="ev-nav-link {{ 'active' if request.endpoint == 'admin.history' }}" href="{{ url_for('admin.history') }}">
+            <i class="bi bi-clock-history"></i><span>Historical Data</span>
+        </a>
+
+    {% elif current_user.is_examiner %}
+        <div class="ev-nav-section">Examiner Hub</div>
+        <a class="ev-nav-link {{ 'active' if request.endpoint == 'examiner.dashboard' }}" href="{{ url_for('examiner.dashboard') }}">
+            <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+        </a>
+        <a class="ev-nav-link {{ 'active' if request.endpoint == 'examiner.examinations' }}" href="{{ url_for('examiner.examinations') }}">
+            <i class="bi bi-clipboard2-check"></i><span>Assigned Exams</span>
+        </a>
+        <a class="ev-nav-link {{ 'active' if request.endpoint and 'slot' in request.endpoint }}" href="{{ url_for('examiner.slots') }}">
+            <i class="bi bi-calendar-plus"></i><span>My Slots</span>
+        </a>
+        {% if current_user.is_approved_examiner %}
+        <a class="ev-nav-link {{ 'active' if request.endpoint and 'evaluat' in request.endpoint }}" href="{{ url_for('examiner.evaluations') }}">
+            <i class="bi bi-award"></i><span>Evaluations</span>
+        </a>
+        {% endif %}
+
+    {% elif current_user.is_student %}
+        <div class="ev-nav-section">Student Arena</div>
+        <a class="ev-nav-link {{ 'active' if request.endpoint == 'student.dashboard' }}" href="{{ url_for('student.dashboard') }}">
+            <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+        </a>
+        <a class="ev-nav-link {{ 'active' if request.endpoint and 'examination' in request.endpoint }}" href="{{ url_for('student.examinations') }}">
+            <i class="bi bi-controller"></i><span>Examinations</span>
+        </a>
+        <a class="ev-nav-link {{ 'active' if request.endpoint == 'student.bookings' }}" href="{{ url_for('student.bookings') }}">
+            <i class="bi bi-ticket-detailed"></i><span>My Bookings</span>
+        </a>
+        <a class="ev-nav-link {{ 'active' if request.endpoint == 'student.schedule' }}" href="{{ url_for('student.schedule') }}">
+            <i class="bi bi-calendar-event"></i><span>Exam Schedule</span>
+        </a>
+        <a class="ev-nav-link {{ 'active' if request.endpoint in ('student.results', 'student.scorecard') }}" href="{{ url_for('student.results') }}">
+            <i class="bi bi-trophy"></i><span>Published Results</span>
+        </a>
+        <a class="ev-nav-link {{ 'active' if request.endpoint == 'student.profile' }}" href="{{ url_for('student.profile') }}">
+            <i class="bi bi-person-gear"></i><span>Profile</span>
+        </a>
+    {% endif %}
+</nav>

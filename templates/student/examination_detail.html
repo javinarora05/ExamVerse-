@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block page_title %}{{ exam.title }}{% endblock %}
+{% block page_subtitle %}{{ exam.exam_code }} · {{ exam.course.code }} — {{ exam.course.title }}{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="ev-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <span class="ev-badge ev-badge-cyan">{{ exam.exam_type }}</span>
+                    <span class="ev-badge ev-badge-{{ 'success' if exam.can_book_slots(now) else 'warning' }}">
+                        {{ 'Booking Open' if exam.can_book_slots(now) else 'Booking Closed' }}
+                    </span>
+                </div>
+                <span class="small text-secondary">Max {{ exam.max_marks }} Marks · Pass {{ exam.passing_marks }}</span>
+            </div>
+            <p class="text-secondary">{{ exam.description or 'No additional instructions provided.' }}</p>
+            <div class="row g-2 small mt-2">
+                <div class="col-sm-6">
+                    <div class="p-2 rounded bg-dark bg-opacity-50 border border-secondary border-opacity-25">
+                        <span class="text-secondary">Booking Window:</span><br>
+                        {{ exam.booking_start.strftime('%b %d %H:%M') }} → {{ exam.booking_end.strftime('%b %d %H:%M') }} UTC
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="p-2 rounded bg-dark bg-opacity-50 border border-secondary border-opacity-25">
+                        <span class="text-secondary">Cancellation Deadline:</span><br>
+                        {{ exam.cancellation_deadline.strftime('%b %d, %Y %H:%M') }} UTC
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="ev-card p-4 h-100">
+            <h2 class="h6 ev-display-font text-info mb-3"><i class="bi bi-list-check me-2"></i>Evaluation Rubric</h2>
+            {% if exam.rubrics %}
+                <div class="d-grid gap-2">
+                {% for r in exam.rubrics %}
+                    <div class="d-flex justify-content-between align-items-center p-2 rounded bg-dark bg-opacity-50 border border-secondary border-opacity-25 small">
+                        <span>{{ r.display_order }}. {{ r.criterion_name }}</span>
+                        <span class="ev-badge ev-badge-purple">{{ r.max_marks }} pts</span>
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}
+                <p class="small text-secondary mb-0">Standard {{ exam.max_marks }}-mark grading scale applies.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if active_booking %}
+<div class="ev-card p-4 mb-4 border-success">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <span class="ev-badge ev-badge-success mb-1">Active Reservation Confirmed</span>
+            <h2 class="h5 ev-display-font mb-1">Booking {{ active_booking.booking_reference }} · Slot {{ active_booking.slot.slot_code }}</h2>
+            <div class="small text-secondary">
+                {{ active_booking.slot.slot_date }} · {{ active_booking.slot.start_time.strftime('%H:%M') }}–{{ active_booking.slot.end_time.strftime('%H:%M') }} · {{ active_booking.slot.venue }} · Examiner: {{ active_booking.slot.examiner.full_name }}
+            </div>
+        </div>
+        {% if active_booking.status in ('BOOKED', 'RESCHEDULED') and exam.can_cancel_booking(now) and active_booking.evaluation is none %}
+        <form action="{{ url_for('student.cancel_booking', booking_id=active_booking.id) }}" method="post" class="d-flex gap-2">
+            {{ cancel_form.hidden_tag() }}
+            <input type="text" name="cancellation_reason" class="form-control form-control-sm" placeholder="Reason (optional)">
+            <button type="submit" class="btn btn-outline-danger btn-sm text-nowrap">Cancel Booking</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<div class="ev-card p-4">
+    <h2 class="h5 ev-display-font mb-3"><i class="bi bi-calendar2-week text-info me-2"></i>Available Examination Slots</h2>
+    {% if slots %}
+    <div class="table-responsive">
+        <table class="table ev-table">
+            <thead>
+                <tr>
+                    <th>Slot</th>
+                    <th>Examiner</th>
+                    <th>Date & Time</th>
+                    <th>Venue</th>
+                    <th>Seats Left</th>
+                    <th>Status</th>
+                    <th class="text-end">Reserve</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in slots %}
+                <tr>
+                    <td class="fw-bold text-info">{{ s.slot_code }}</td>
+                    <td>{{ s.examiner.full_name }}</td>
+                    <td class="small">
+                        <div>{{ s.slot_date.strftime('%Y-%m-%d') }}</div>
+                        <div class="text-secondary">{{ s.start_time.strftime('%H:%M') }}–{{ s.end_time.strftime('%H:%M') }}</div>
+                    </td>
+                    <td>{{ s.venue }}</td>
+                    <td><strong>{{ s.available_seats }}</strong> / {{ s.max_capacity }}</td>
+                    <td>
+                        <span class="ev-badge ev-badge-{{ 'success' if s.status == 'OPEN' else ('danger' if s.status == 'FULL' else 'muted') }}">{{ s.status }}</span>
+                    </td>
+                    <td class="text-end">
+                        {% if active_booking %}
+                            <span class="small text-secondary">Already Booked</span>
+                        {% elif s.status == 'OPEN' and s.available_seats > 0 and exam.can_book_slots(now) %}
+                            <form action="{{ url_for('student.book_slot', slot_id=s.id) }}" method="post">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-ev-cyan btn-sm">Book Slot</button>
+                            </form>
+                        {% else %}
+                            <button type="button" class="btn btn-ev-ghost btn-sm" disabled>Unavailable</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="ev-empty-state">
+        <i class="bi bi-calendar-x"></i>
+        <h3 class="h6">No Slots Published Yet</h3>
+        <p class="small text-secondary mb-0">Check back once examiners publish sessions for this examination.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

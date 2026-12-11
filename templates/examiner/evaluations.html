@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Evaluations{% endblock %}
+{% block page_title %}Examiner Evaluations{% endblock %}
+{% block page_subtitle %}Grade pending bookings and review previously submitted assessments{% endblock %}
+
+{% block content %}
+<div class="ev-card p-4 mb-4">
+    <h2 class="h5 ev-display-font mb-3"><i class="bi bi-hourglass-split text-warning me-2"></i>Pending Student Evaluations ({{ pending|length }})</h2>
+    {% if pending %}
+    <div class="table-responsive">
+        <table class="table ev-table table-sm">
+            <thead>
+                <tr><th>Booking</th><th>Student</th><th>Exam</th><th>Slot</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for b in pending %}
+                <tr>
+                    <td class="text-info fw-semibold">{{ b.booking_reference }}</td>
+                    <td>{{ b.student.full_name }}</td>
+                    <td class="small">{{ b.examination.exam_code }}</td>
+                    <td class="small">{{ b.slot.slot_code }} ({{ b.slot.slot_date }})</td>
+                    <td class="text-end">
+                        <a href="{{ url_for('examiner.evaluate_student', booking_id=b.id) }}" class="btn btn-ev-primary btn-sm">Evaluate Now</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="small text-secondary mb-0">No pending evaluations right now.</p>
+    {% endif %}
+</div>
+
+<div class="ev-card p-4">
+    <h2 class="h5 ev-display-font mb-3"><i class="bi bi-check2-all text-info me-2"></i>Submitted Evaluations ({{ submitted|length }})</h2>
+    {% if submitted %}
+    <div class="table-responsive">
+        <table class="table ev-table">
+            <thead>
+                <tr><th>Student</th><th>Examination</th><th>Score</th><th>Grade</th><th>Remarks</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for ev in submitted %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ ev.student.full_name }}</div>
+                        <div class="small text-secondary">{{ ev.booking.booking_reference }}</div>
+                    </td>
+                    <td class="small">{{ ev.examination.title }}</td>
+                    <td class="fw-bold">{{ ev.total_marks }} / {{ ev.max_marks }}</td>
+                    <td><span class="ev-badge ev-badge-cyan">{{ ev.grade }}</span></td>
+                    <td class="small text-secondary" style="max-width: 280px;">{{ ev.remarks }}</td>
+                    <td>
+                        <span class="ev-badge ev-badge-{{ 'success' if ev.is_published else 'muted' }}">
+                            {{ 'Published' if ev.is_published else 'Awaiting Admin Publish' }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="ev-empty-state">
+        <i class="bi bi-award"></i>
+        <h3 class="h6">No Evaluations Submitted Yet</h3>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}404 Not Found{% endblock %}
+{% block page_title %}Not Found{% endblock %}
+{% block content %}
+<div class="ev-card p-5 text-center mx-auto" style="max-width: 560px;">
+    <div class="display-3 fw-bold text-info ev-display-font">404</div>
+    <h2 class="h4 mt-2">Resource Not Found</h2>
+    <p class="text-secondary mt-2">The requested examination record or route could not be located.</p>
+    <a href="{{ url_for('auth.index') }}" class="btn btn-ev-primary mt-3">Return Home</a>
+</div>
+{% endblock %}
+{% block public_content %}
+<div class="ev-card p-5 text-center mx-auto my-5" style="max-width: 560px;">
+    <div class="display-3 fw-bold text-info ev-display-font">404</div>
+    <h2 class="h4 mt-2">Page Not Found</h2>
+    <p class="text-secondary mt-2">The requested page does not exist in EXAMVERSE.</p>
+    <a href="{{ url_for('auth.index') }}" class="btn btn-ev-primary mt-3">Return Home</a>
+</div>
+{% endblock %}

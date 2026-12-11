@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Evaluate Student{% endblock %}
+{% block page_title %}Rubric Evaluation{% endblock %}
+{% block page_subtitle %}{{ booking.examination.title }} · {{ booking.student.full_name }} ({{ booking.booking_reference }}){% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="ev-card p-4">
+            <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 mb-4 d-flex flex-wrap justify-content-between gap-2">
+                <div>
+                    <div class="small text-secondary">Candidate</div>
+                    <div class="fw-semibold">{{ booking.student.full_name }} ({{ booking.student.student_profile.roll_number if booking.student.student_profile else booking.student.user_code }})</div>
+                </div>
+                <div>
+                    <div class="small text-secondary">Slot & Venue</div>
+                    <div class="fw-semibold text-info">{{ booking.slot.slot_code }} · {{ booking.slot.venue }}</div>
+                </div>
+                <div>
+                    <div class="small text-secondary">Exam Type</div>
+                    <div class="fw-semibold">{{ booking.examination.exam_type }}</div>
+                </div>
+            </div>
+
+            <form method="post" novalidate>
+                {{ form.hidden_tag() }}
+                {% if rubrics %}
+                    <h2 class="h6 ev-display-font text-info mb-3">Rubric Scoring Matrix</h2>
+                    <div class="d-grid gap-3 mb-4">
+                        {% for r in rubrics %}
+                        <div class="p-3 rounded-3 border border-secondary border-opacity-25 bg-dark bg-opacity-25">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <span class="fw-semibold">{{ r.display_order }}. {{ r.criterion_name }}</span>
+                                    {% if r.description %}<div class="small text-secondary">{{ r.description }}</div>{% endif %}
+                                </div>
+                                <span class="ev-badge ev-badge-purple">Max {{ r.max_marks }}</span>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <label class="form-label small">Marks Awarded (0–{{ r.max_marks }})</label>
+                                    <input type="number" step="0.5" min="0" max="{{ r.max_marks }}" name="rubric_score_{{ r.id }}" class="form-control form-control-sm" required>
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label small">Criterion Comment (optional)</label>
+                                    <input type="text" name="rubric_comment_{{ r.id }}" class="form-control form-control-sm" placeholder="Specific observation...">
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="mb-3">
+                        <label class="form-label">Total Score (0–{{ booking.examination.max_marks }})</label>
+                        <input type="number" step="0.5" min="0" max="{{ booking.examination.max_marks }}" name="direct_score" class="form-control" required>
+                    </div>
+                {% endif %}
+
+                <div class="mb-4">
+                    {{ form.remarks.label(class="form-label") }}
+                    {{ form.remarks(class="form-control", rows=3, placeholder="Provide constructive evaluation feedback...") }}
+                    {% for e in form.remarks.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a href="{{ url_for('examiner.slot_students', slot_id=booking.slot_id) }}" class="btn btn-ev-ghost">Cancel</a>
+                    {{ form.submit(class="btn btn-ev-primary px-4") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

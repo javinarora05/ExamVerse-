@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block title %}{{ exam.exam_code }} Control Hub{% endblock %}
+{% block page_title %}{{ exam.title }}{% endblock %}
+{% block page_subtitle %}{{ exam.exam_code }} · {{ exam.course.code }} ({{ exam.exam_type }}){% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="ev-card p-4 h-100">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                    <span class="ev-badge ev-badge-cyan me-1">{{ exam.exam_type }}</span>
+                    <span class="ev-badge ev-badge-{{ 'success' if exam.status == 'Active' else 'purple' }}">{{ exam.status }}</span>
+                </div>
+                <a href="{{ url_for('admin.edit_examination', exam_id=exam.id) }}" class="btn btn-ev-ghost btn-sm">
+                    <i class="bi bi-pencil me-1"></i>Edit Configuration
+                </a>
+            </div>
+            <p class="text-secondary">{{ exam.description or 'No additional instructions provided.' }}</p>
+            <div class="row g-3 small mt-2">
+                <div class="col-md-4">
+                    <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25">
+                        <div class="text-secondary">Slot Creation Window</div>
+                        <div class="fw-semibold mt-1">{{ exam.slot_creation_start.strftime('%Y-%m-%d %H:%M') }}</div>
+                        <div class="fw-semibold">to {{ exam.slot_creation_end.strftime('%Y-%m-%d %H:%M') }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25">
+                        <div class="text-secondary">Student Booking Window</div>
+                        <div class="fw-semibold mt-1">{{ exam.booking_start.strftime('%Y-%m-%d %H:%M') }}</div>
+                        <div class="fw-semibold">to {{ exam.booking_end.strftime('%Y-%m-%d %H:%M') }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25">
+                        <div class="text-secondary">Cancellation Deadline</div>
+                        <div class="fw-semibold mt-1">{{ exam.cancellation_deadline.strftime('%Y-%m-%d %H:%M') }}</div>
+                        <div class="text-secondary mt-1">Duration: {{ exam.duration_minutes }} min</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="ev-card p-4 h-100">
+            <h2 class="h6 ev-display-font text-uppercase text-info mb-3">Gate Controls</h2>
+            <div class="d-grid gap-2">
+                <form action="{{ url_for('admin.toggle_slot_creation', exam_id=exam.id) }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn w-100 {{ 'btn-outline-warning' if exam.slot_creation_open else 'btn-ev-cyan' }}">
+                        <i class="bi bi-calendar-plus me-1"></i>
+                        {{ 'Close Examiner Slot Creation' if exam.slot_creation_open else 'Open Examiner Slot Creation' }}
+                    </button>
+                </form>
+
+                <form action="{{ url_for('admin.toggle_booking', exam_id=exam.id) }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn w-100 {{ 'btn-outline-danger' if exam.booking_open else 'btn-ev-primary' }}">
+                        <i class="bi bi-ticket-perforated me-1"></i>
+                        {{ 'Close Student Booking' if exam.booking_open else 'Open Student Booking' }}
+                    </button>
+                </form>
+
+                <form action="{{ url_for('admin.toggle_results', exam_id=exam.id) }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn w-100 btn-ev-ghost">
+                        <i class="bi bi-megaphone me-1"></i>
+                        {{ 'Unpublish Results' if exam.results_published else 'Publish Results to Students' }}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Rubrics -->
+    <div class="col-lg-7">
+        <div class="ev-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 ev-display-font mb-0"><i class="bi bi-list-check text-info me-2"></i>Examination Rubrics</h2>
+                <span class="ev-badge ev-badge-purple">Total: {{ exam.rubric_total_marks }} / {{ exam.max_marks }} Marks</span>
+            </div>
+
+            {% if exam.rubrics %}
+            <div class="table-responsive mb-4">
+                <table class="table ev-table table-sm">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Criterion</th>
+                            <th>Max</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in exam.rubrics %}
+                        <tr>
+                            <td>{{ r.display_order }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ r.criterion_name }}</div>
+                                {% if r.description %}<div class="small text-secondary">{{ r.description }}</div>{% endif %}
+                            </td>
+                            <td><span class="ev-badge ev-badge-cyan">{{ r.max_marks }}</span></td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="{{ url_for('admin.edit_rubric', exam_id=exam.id, rubric_id=r.id) }}" class="btn btn-ev-ghost btn-sm">Edit</a>
+                                    <form action="{{ url_for('admin.delete_rubric', exam_id=exam.id, rubric_id=r.id) }}" method="post">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="small text-secondary">No rubric criteria defined yet. Add criteria below.</p>
+            {% endif %}
+
+            <form action="{{ url_for('admin.add_rubric', exam_id=exam.id) }}" method="post" class="border-top border-secondary border-opacity-25 pt-3">
+                {{ rubric_form.hidden_tag() }}
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        {{ rubric_form.criterion_name(class="form-control form-control-sm", placeholder="Criterion name") }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ rubric_form.max_marks(class="form-control form-control-sm", type="number", placeholder="Marks") }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ rubric_form.display_order(class="form-control form-control-sm", type="number", placeholder="Order") }}
+                    </div>
+                    <div class="col-12">
+                        {{ rubric_form.description(class="form-control form-control-sm", rows=2, placeholder="Scoring guidelines...") }}
+                    </div>
+                    <div class="col-12 text-end">
+                        {{ rubric_form.submit(class="btn btn-ev-primary btn-sm") }}
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Assigned Examiners -->
+    <div class="col-lg-5">
+        <div class="ev-card p-4 h-100">
+            <h2 class="h5 ev-display-font mb-3"><i class="bi bi-people text-info me-2"></i>Assigned Examiners</h2>
+            {% set active_assignments = exam.assignments|selectattr('is_active')|list %}
+            {% if active_assignments %}
+            <div class="d-grid gap-2 mb-4">
+                {% for a in active_assignments %}
+                <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-semibold">{{ a.examiner.full_name }}</div>
+                        <div class="small text-secondary">{{ a.examiner.examiner_profile.employee_id }} · {{ a.examiner.examiner_profile.department }}</div>
+                    </div>
+                    <form action="{{ url_for('admin.unassign_examiner', exam_id=exam.id, examiner_id=a.examiner_id) }}" method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Unassign</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="small text-secondary mb-4">No examiners assigned yet.</p>
+            {% endif %}
+
+            {% if assign_form.examiner_id.choices %}
+            <form action="{{ url_for('admin.assign_examiner', exam_id=exam.id) }}" method="post" class="border-top border-secondary border-opacity-25 pt-3">
+                {{ assign_form.hidden_tag() }}
+                <label class="form-label small">Assign Approved Examiner</label>
+                <div class="input-group input-group-sm">
+                    {{ assign_form.examiner_id(class="form-select") }}
+                    {{ assign_form.submit(class="btn btn-ev-cyan") }}
+                </div>
+            </form>
+            {% else %}
+            <p class="small text-secondary mb-0">All approved examiners are already assigned.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

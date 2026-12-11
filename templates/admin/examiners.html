@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Examiners{% endblock %}
+{% block page_title %}Examiner Directory & Approvals{% endblock %}
+{% block page_subtitle %}Approve pending faculty registrations or deactivate accounts{% endblock %}
+
+{% block content %}
+<div class="ev-card p-4 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label">Search Examiners</label>
+            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Name, user code, employee ID, or department...">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Approval Status</label>
+            <select name="status" class="form-select">
+                <option value="">All Statuses</option>
+                <option value="pending" {{ 'selected' if status == 'pending' }}>Pending</option>
+                <option value="approved" {{ 'selected' if status == 'approved' }}>Approved</option>
+                <option value="deactivated" {{ 'selected' if status == 'deactivated' }}>Deactivated</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-ev-primary">Apply</button>
+            <a href="{{ url_for('admin.examiners') }}" class="btn btn-ev-ghost">Reset</a>
+        </div>
+    </form>
+</div>
+
+{% if examiners %}
+<div class="ev-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table ev-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Examiner</th>
+                    <th>Department & Role</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ex in examiners %}
+                <tr>
+                    <td class="small">
+                        <div class="fw-bold text-info">{{ ex.user_code }}</div>
+                        <div class="text-secondary">{{ ex.examiner_profile.employee_id }}</div>
+                    </td>
+                    <td>
+                        <div class="fw-semibold">{{ ex.full_name }}</div>
+                        <div class="small text-secondary">{{ ex.email }}</div>
+                    </td>
+                    <td class="small">
+                        <div>{{ ex.examiner_profile.department }}</div>
+                        <div class="text-secondary">{{ ex.examiner_profile.designation }}</div>
+                    </td>
+                    <td>
+                        {% set st = ex.examiner_profile.approval_status %}
+                        <span class="ev-badge ev-badge-{{ 'success' if st == 'approved' else ('warning' if st == 'pending' else 'danger') }}">
+                            {{ st|title }}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            {% if ex.examiner_profile.approval_status != 'approved' %}
+                            <form action="{{ url_for('admin.approve_examiner', user_id=ex.id) }}" method="post">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-ev-cyan btn-sm">Approve</button>
+                            </form>
+                            {% endif %}
+                            {% if ex.examiner_profile.approval_status != 'deactivated' %}
+                            <form action="{{ url_for('admin.deactivate_examiner', user_id=ex.id) }}" method="post">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Deactivate</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="ev-empty-state">
+    <i class="bi bi-people"></i>
+    <h2 class="h5">No Examiners Found</h2>
+</div>
+{% endif %}
+{% endblock %}

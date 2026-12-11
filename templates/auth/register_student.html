@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Student Registration{% endblock %}
+{% block public_content %}
+<div class="row justify-content-center py-3 ev-animate-in">
+    <div class="col-lg-8">
+        <div class="ev-card p-4 p-md-5">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                <div>
+                    <span class="ev-badge ev-badge-success mb-2"><span class="ev-live-dot"></span>Student Onboarding</span>
+                    <h1 class="h3 ev-display-font fw-bold mb-1">Create Student Account</h1>
+                    <p class="small text-secondary mb-0">Register to browse examinations, book live seats, and access official scorecards.</p>
+                </div>
+                <div class="ev-orbit-emblem mb-0" style="width:56px;height:56px;font-size:1.3rem;">
+                    <span class="ev-orbit-ring"><span class="ev-orbit-dot"></span></span>
+                    <i class="bi bi-mortarboard"></i>
+                </div>
+            </div>
+
+            <form method="post" novalidate>
+                {{ form.hidden_tag() }}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        {{ form.full_name.label(class="form-label") }}
+                        {{ form.full_name(class="form-control", placeholder="e.g., Rohan Verma") }}
+                        {% for e in form.full_name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.email.label(class="form-label") }}
+                        {{ form.email(class="form-control", placeholder="rohan@examverse.edu") }}
+                        {% for e in form.email.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.roll_number.label(class="form-label") }}
+                        {{ form.roll_number(class="form-control", placeholder="CS2024099") }}
+                        {% for e in form.roll_number.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-5">
+                        {{ form.department.label(class="form-label") }}
+                        {{ form.department(class="form-select") }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form.semester.label(class="form-label") }}
+                        {{ form.semester(class="form-control", type="number", min=1, max=10) }}
+                        {% for e in form.semester.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-12">
+                        {{ form.phone.label(class="form-label") }}
+                        {{ form.phone(class="form-control", placeholder="+91-9876543210") }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.password.label(class="form-label") }}
+                        {{ form.password(class="form-control") }}
+                        {% for e in form.password.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.confirm_password.label(class="form-label") }}
+                        {{ form.confirm_password(class="form-control") }}
+                        {% for e in form.confirm_password.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top border-secondary border-opacity-25">
+                    <a href="{{ url_for('auth.login') }}" class="text-secondary small text-decoration-none">Already registered? Sign In</a>
+                    {{ form.submit(class="btn btn-ev-primary px-4") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

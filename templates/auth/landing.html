@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block public_content %}
+<!-- Hero Showcase Panel -->
+<section class="ev-hero-panel mb-5 ev-animate-in">
+    <div class="ev-hero-glow"></div>
+    <div class="row align-items-center g-4 position-relative">
+        <div class="col-lg-6">
+            <div class="d-inline-flex align-items-center gap-2 ev-badge ev-badge-cyan mb-3">
+                <span class="ev-live-dot"></span>
+                <span>NEXT-GEN EXAMINATION COMMAND</span>
+            </div>
+            <h1 class="display-4 fw-bold ev-display-font mb-3" style="line-height: 1.08;">
+                Start your <span style="color: var(--ev-cyan);">examination</span> revolution on campus
+            </h1>
+            <p class="lead text-secondary mb-4">
+                EXAMVERSE orchestrates Viva, Practical, Project Demo, and Assessment sessions inside one unified arena — with zero overbooking, live seat telemetry, and rubric-driven evaluation.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{{ url_for('auth.login') }}" class="btn btn-ev-primary btn-lg px-4">
+                    <i class="bi bi-rocket-takeoff me-2"></i>Launch Portal
+                </a>
+                <a href="{{ url_for('auth.register_student') }}" class="btn btn-ev-cyan btn-lg px-4">
+                    <i class="bi bi-mortarboard me-2"></i>Student Sign Up
+                </a>
+                <a href="{{ url_for('auth.register_examiner') }}" class="btn btn-ev-ghost btn-lg px-4">
+                    Examiner Apply
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <!-- Custom SVG Cyber-Academic Skyline & Telemetry Illustration -->
+            <div class="position-relative p-2">
+                <svg viewBox="0 0 560 340" class="w-100 h-auto rounded-4" role="img" aria-label="EXAMVERSE Cyber Academic Arena Illustration">
+                    <defs>
+                        <linearGradient id="evSkyGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#0f172a"/>
+                            <stop offset="55%" stop-color="#1e1b4b"/>
+                            <stop offset="100%" stop-color="#083344"/>
+                        </linearGradient>
+                        <linearGradient id="evAccentGrad" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#8b5cf6"/>
+                            <stop offset="100%" stop-color="#06b6d4"/>
+                        </linearGradient>
+                        <linearGradient id="evTowerGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#312e81" stop-opacity="0.9"/>
+                            <stop offset="100%" stop-color="#0f172a" stop-opacity="0.95"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="560" height="340" rx="22" fill="url(#evSkyGrad)"/>
+                    <!-- Ambient orbital arcs -->
+                    <circle cx="420" cy="95" r="78" stroke="#06b6d4" stroke-opacity="0.24" stroke-width="1.5" stroke-dasharray="6 6" fill="none"/>
+                    <circle cx="420" cy="95" r="48" stroke="#a855f7" stroke-opacity="0.35" stroke-width="1.5" fill="none"/>
+                    <circle cx="420" cy="95" r="14" fill="url(#evAccentGrad)"/>
+                    <circle cx="348" cy="122" r="5" fill="#06b6d4"/>
+                    <circle cx="482" cy="52" r="4" fill="#c4b5fd"/>
+
+                    <!-- Skyline / Academic Campus Blocks -->
+                    <rect x="46" y="165" width="68" height="145" rx="8" fill="url(#evTowerGrad)" stroke="#4c1d95" stroke-opacity="0.5"/>
+                    <rect x="128" y="120" width="84" height="190" rx="8" fill="url(#evTowerGrad)" stroke="#0891b2" stroke-opacity="0.45"/>
+                    <rect x="226" y="148" width="96" height="162" rx="8" fill="url(#evTowerGrad)" stroke="#6d28d9" stroke-opacity="0.5"/>
+                    <rect x="336" y="182" width="174" height="128" rx="10" fill="#0b132b" stroke="#06b6d4" stroke-opacity="0.45"/>
+
+                    <!-- Glowing Window Grids -->
+                    <rect x="62" y="185" width="14" height="10" rx="2" fill="#06b6d4" fill-opacity="0.65"/>
+                    <rect x="84" y="185" width="14" height="10" rx="2" fill="#8b5cf6" fill-opacity="0.55"/>
+                    <rect x="62" y="206" width="14" height="10" rx="2" fill="#8b5cf6" fill-opacity="0.45"/>
+                    <rect x="84" y="206" width="14" height="10" rx="2" fill="#06b6d4" fill-opacity="0.75"/>
+
+                    <rect x="146" y="142" width="18" height="12" rx="2" fill="#a855f7" fill-opacity="0.75"/>
+                    <rect x="174" y="142" width="18" height="12" rx="2" fill="#06b6d4" fill-opacity="0.75"/>
+                    <rect x="146" y="164" width="18" height="12" rx="2" fill="#06b6d4" fill-opacity="0.55"/>
+                    <rect x="174" y="164" width="18" height="12" rx="2" fill="#a855f7" fill-opacity="0.65"/>
+
+                    <!-- Live Telemetry Card Inside Illustration -->
+                    <rect x="356" y="202" width="134" height="16" rx="4" fill="#1e293b"/>
+                    <rect x="356" y="202" width="102" height="16" rx="4" fill="url(#evAccentGrad)"/>
+                    <rect x="356" y="232" width="134" height="12" rx="4" fill="#1e293b"/>
+                    <rect x="356" y="232" width="76" height="12" rx="4" fill="#10b981"/>
+                    <rect x="356" y="256" width="90" height="24" rx="12" fill="url(#evAccentGrad)"/>
+                    <text x="401" y="272" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="10" font-weight="700">ZERO CLASH</text>
+
+                    <!-- Sweeping Horizon Wave -->
+                    <path d="M0 292C120 264 260 318 400 282C470 264 520 272 560 284V340H0V292Z" fill="#060a13" fill-opacity="0.88"/>
+                    <path d="M0 292C120 264 260 318 400 282C470 264 520 272 560 284" stroke="url(#evAccentGrad)" stroke-width="2.5" fill="none"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Interactive Spotlight Pillars + Platform Keypoints (Poweris-Inspired Section) -->
+<section class="py-3 ev-animate-in ev-delay-1">
+    <div class="row g-4 align-items-stretch">
+        <div class="col-lg-8">
+            <div class="mb-4">
+                <h2 class="h2 fw-bold ev-display-font mb-2">What is <span style="color: var(--ev-cyan);">EXAMVERSE</span>?</h2>
+                <p class="text-secondary mb-0" style="max-width: 640px;">
+                    A decentralized academic scheduling and rubric evaluation portal where administrators configure windows, examiners host live assessment slots, and students book seats in real time.
+                </p>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="ev-pillar-card ev-pillar-featured h-100">
+                        <div>
+                            <div class="ev-orbit-emblem">
+                                <span class="ev-orbit-ring"><span class="ev-orbit-dot"></span></span>
+                                <i class="bi bi-cpu"></i>
+                            </div>
+                            <h3 class="h5 ev-display-font fw-bold mb-2">Admin Command</h3>
+                            <p class="ev-pillar-desc mb-0">
+                                Configure Viva, Practical, Project Demo &amp; Assessment windows, rubrics, examiner approvals, and emergency reschedules.
+                            </p>
+                        </div>
+                        <a href="{{ url_for('auth.login') }}" class="ev-pillar-cta">
+                            Admin Sign In <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="ev-pillar-card h-100">
+                        <div>
+                            <div class="ev-orbit-emblem">
+                                <span class="ev-orbit-ring"><span class="ev-orbit-dot"></span></span>
+                                <i class="bi bi-award"></i>
+                            </div>
+                            <h3 class="h5 ev-display-font fw-bold mb-2">Examiner Arena</h3>
+                            <p class="ev-pillar-desc mb-0">
+                                Approved faculty open capacity-controlled slots inside active windows and score booked students via structured rubrics.
+                            </p>
+                        </div>
+                        <a href="{{ url_for('auth.register_examiner') }}" class="ev-pillar-cta">
+                            Apply as Examiner <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="ev-pillar-card h-100">
+                        <div>
+                            <div class="ev-orbit-emblem">
+                                <span class="ev-orbit-ring"><span class="ev-orbit-dot"></span></span>
+                                <i class="bi bi-controller"></i>
+                            </div>
+                            <h3 class="h5 ev-display-font fw-bold mb-2">Student Hub</h3>
+                            <p class="ev-pillar-desc mb-0">
+                                Browse courses, claim open seats atomically, track upcoming schedules, and download verified official scorecards.
+                            </p>
+                        </div>
+                        <a href="{{ url_for('auth.register_student') }}" class="ev-pillar-cta">
+                            Join as Student <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 d-flex flex-column justify-content-between">
+            <div class="ev-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <span class="ev-badge ev-badge-purple mb-3">Architecture</span>
+                    <h2 class="h4 ev-display-font fw-bold mb-3">Platform Keypoints</h2>
+                    <div class="border-top border-secondary border-opacity-25 pt-2">
+                        <div class="ev-keypoint-item">
+                            <span class="ev-keypoint-dot"></span>
+                            <span>Atomic SQLite seat locking prevents double-booking on the final seat.</span>
+                        </div>
+                        <div class="ev-keypoint-item">
+                            <span class="ev-keypoint-dot"></span>
+                            <span>Partial unique DB index blocks duplicate exam bookings while preserving cancellations.</span>
+                        </div>
+                        <div class="ev-keypoint-item">
+                            <span class="ev-keypoint-dot"></span>
+                            <span>Strict examiner isolation: grade only students booked in your own slots.</span>
+                        </div>
+                        <div class="ev-keypoint-item">
+                            <span class="ev-keypoint-dot"></span>
+                            <span>Immutable audit trail across bookings, cancellations, and admin reschedules.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 mt-3 border-top border-secondary border-opacity-25 d-flex align-items-center justify-content-between gap-2">
+                    <div class="small text-secondary">Ready to explore?</div>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-ev-cyan btn-sm px-3">
+                        Demo Accounts <i class="bi bi-arrow-up-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

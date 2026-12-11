@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}My Examination Slots{% endblock %}
+{% block page_title %}My Examination Slots{% endblock %}
+{% block page_subtitle %}Create, edit before booking begins, and manage booked students{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="small text-secondary">Showing {{ slots|length }} slot(s) assigned to you.</div>
+    {% if current_user.is_approved_examiner %}
+    <a href="{{ url_for('examiner.create_slot') }}" class="btn btn-ev-cyan">
+        <i class="bi bi-plus-circle me-1"></i>Create Examination Slot
+    </a>
+    {% endif %}
+</div>
+
+{% if slots %}
+<div class="ev-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table ev-table">
+            <thead>
+                <tr>
+                    <th>Slot Code</th>
+                    <th>Examination</th>
+                    <th>Date & Time</th>
+                    <th>Venue</th>
+                    <th>Seats</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in slots %}
+                {% set mutable = (not s.has_active_bookings) and (not (s.examination.booking_open and now >= s.examination.booking_start)) %}
+                <tr>
+                    <td class="fw-bold text-info">{{ s.slot_code }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ s.examination.title }}</div>
+                        <div class="small text-secondary">{{ s.examination.exam_code }}</div>
+                    </td>
+                    <td class="small">
+                        <div>{{ s.slot_date.strftime('%Y-%m-%d') }}</div>
+                        <div class="text-secondary">{{ s.start_time.strftime('%H:%M') }}–{{ s.end_time.strftime('%H:%M') }}</div>
+                    </td>
+                    <td>{{ s.venue }}</td>
+                    <td>{{ s.booked_seats }} / {{ s.max_capacity }} booked</td>
+                    <td>
+                        <span class="ev-badge ev-badge-{{ 'success' if s.status == 'OPEN' else ('danger' if s.status == 'FULL' else 'muted') }}">{{ s.status }}</span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            {% if current_user.is_approved_examiner %}
+                            <a href="{{ url_for('examiner.slot_students', slot_id=s.id) }}" class="btn btn-ev-primary btn-sm">Students</a>
+                            {% if mutable %}
+                            <a href="{{ url_for('examiner.edit_slot', slot_id=s.id) }}" class="btn btn-ev-ghost btn-sm">Edit</a>
+                            <form action="{{ url_for('examiner.delete_slot', slot_id=s.id) }}" method="post">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                            </form>
+                            {% endif %}
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="ev-empty-state">
+    <i class="bi bi-calendar-plus"></i>
+    <h2 class="h5">No Examination Slots Created</h2>
+    <p class="text-secondary mb-3">Create a slot during the permitted slot creation window for an assigned examination.</p>
+    {% if current_user.is_approved_examiner %}
+    <a href="{{ url_for('examiner.create_slot') }}" class="btn btn-ev-cyan">Create First Slot</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

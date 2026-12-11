@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block page_title %}Student Roster{% endblock %}
+{% block page_subtitle %}Search registered students by name, roll number, or user code{% endblock %}
+
+{% block content %}
+<div class="ev-card p-4 mb-4">
+    <form method="get" class="d-flex gap-2">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by student name, roll number, user code, or email...">
+        <button type="submit" class="btn btn-ev-primary">Search</button>
+        {% if q %}<a href="{{ url_for('admin.students') }}" class="btn btn-ev-ghost">Reset</a>{% endif %}
+    </form>
+</div>
+
+{% if students %}
+<div class="ev-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table ev-table">
+            <thead>
+                <tr>
+                    <th>Code / Roll</th>
+                    <th>Student</th>
+                    <th>Department</th>
+                    <th>Semester</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for st in students %}
+                <tr>
+                    <td class="small">
+                        <div class="fw-bold text-info">{{ st.user_code }}</div>
+                        <div class="text-secondary">{{ st.student_profile.roll_number }}</div>
+                    </td>
+                    <td>
+                        <div class="fw-semibold">{{ st.full_name }}</div>
+                        <div class="small text-secondary">{{ st.email }}</div>
+                    </td>
+                    <td>{{ st.student_profile.department }}</td>
+                    <td>Sem {{ st.student_profile.semester }}</td>
+                    <td>
+                        <span class="ev-badge ev-badge-{{ 'success' if st.is_active else 'danger' }}">
+                            {{ 'Active' if st.is_active else 'Inactive' }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="ev-empty-state">
+    <i class="bi bi-mortarboard"></i>
+    <h2 class="h5">No Students Found</h2>
+</div>
+{% endif %}
+{% endblock %}

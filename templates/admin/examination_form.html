@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Create Examination' if mode == 'create' else 'Edit Examination' }}{% endblock %}
+{% block page_title %}{{ 'Create Examination' if mode == 'create' else 'Edit Examination: ' + exam.exam_code }}{% endblock %}
+{% block page_subtitle %}Define examination type, scoring thresholds, and scheduling windows{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="ev-card p-4">
+            <form method="post" novalidate>
+                {{ form.hidden_tag() }}
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        {{ form.exam_code.label(class="form-label") }}
+                        {{ form.exam_code(class="form-control", placeholder="EXM-CS301-VIVA") }}
+                        {% for e in form.exam_code.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-8">
+                        {{ form.title.label(class="form-label") }}
+                        {{ form.title(class="form-control", placeholder="Algorithms Oral Viva Defense") }}
+                        {% for e in form.title.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.course_id.label(class="form-label") }}
+                        {{ form.course_id(class="form-select") }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form.exam_type.label(class="form-label") }}
+                        {{ form.exam_type(class="form-select") }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form.status.label(class="form-label") }}
+                        {{ form.status(class="form-select") }}
+                    </div>
+
+                    <div class="col-md-4">
+                        {{ form.max_marks.label(class="form-label") }}
+                        {{ form.max_marks(class="form-control", type="number") }}
+                        {% for e in form.max_marks.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.passing_marks.label(class="form-label") }}
+                        {{ form.passing_marks(class="form-control", type="number") }}
+                        {% for e in form.passing_marks.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.duration_minutes.label(class="form-label") }}
+                        {{ form.duration_minutes(class="form-control", type="number") }}
+                    </div>
+
+                    <div class="col-12">
+                        {{ form.description.label(class="form-label") }}
+                        {{ form.description(class="form-control", rows=2) }}
+                    </div>
+
+                    <div class="col-12 pt-2">
+                        <h3 class="h6 ev-display-font text-info mb-0">Timeline Windows (UTC)</h3>
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.slot_creation_start.label(class="form-label") }}
+                        {{ form.slot_creation_start(class="form-control", type="datetime-local") }}
+                        {% for e in form.slot_creation_start.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.slot_creation_end.label(class="form-label") }}
+                        {{ form.slot_creation_end(class="form-control", type="datetime-local") }}
+                        {% for e in form.slot_creation_end.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.booking_start.label(class="form-label") }}
+                        {{ form.booking_start(class="form-control", type="datetime-local") }}
+                        {% for e in form.booking_start.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.booking_end.label(class="form-label") }}
+                        {{ form.booking_end(class="form-control", type="datetime-local") }}
+                        {% for e in form.booking_end.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.cancellation_deadline.label(class="form-label") }}
+                        {{ form.cancellation_deadline(class="form-control", type="datetime-local") }}
+                        {% for e in form.cancellation_deadline.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+
+                    <div class="col-12 d-flex flex-wrap gap-4 pt-2">
+                        <div class="form-check form-switch">
+                            {{ form.slot_creation_open(class="form-check-input") }}
+                            {{ form.slot_creation_open.label(class="form-check-label") }}
+                        </div>
+                        <div class="form-check form-switch">
+                            {{ form.booking_open(class="form-check-input") }}
+                            {{ form.booking_open.label(class="form-check-label") }}
+                        </div>
+                        <div class="form-check form-switch">
+                            {{ form.results_published(class="form-check-input") }}
+                            {{ form.results_published.label(class="form-check-label") }}
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{{ url_for('admin.examinations') }}" class="btn btn-ev-ghost">Cancel</a>
+                    {{ form.submit(class="btn btn-ev-primary px-4") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Student Profile{% endblock %}
+{% block page_title %}My Academic Profile{% endblock %}
+{% block page_subtitle %}View and update your EXAMVERSE student details{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="ev-card p-4 text-center">
+            <span class="ev-brand-icon mx-auto mb-3" style="width:64px;height:64px;font-size:1.8rem;"><i class="bi bi-mortarboard-fill"></i></span>
+            <h2 class="h5 ev-display-font mb-1">{{ current_user.full_name }}</h2>
+            <div class="small text-info fw-semibold">{{ current_user.user_code }}</div>
+            <div class="small text-secondary mt-1">{{ current_user.email }}</div>
+            {% if profile %}
+            <div class="mt-3 pt-3 border-top border-secondary border-opacity-25 text-start small d-grid gap-1">
+                <div><span class="text-secondary">Roll Number:</span> <strong>{{ profile.roll_number }}</strong></div>
+                <div><span class="text-secondary">Department:</span> {{ profile.department }}</div>
+                <div><span class="text-secondary">Semester:</span> {{ profile.semester }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="ev-card p-4">
+            <h2 class="h5 ev-display-font mb-3">Edit Profile</h2>
+            <form method="post" novalidate>
+                {{ form.hidden_tag() }}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        {{ form.full_name.label(class="form-label") }}
+                        {{ form.full_name(class="form-control") }}
+                        {% for e in form.full_name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.phone.label(class="form-label") }}
+                        {{ form.phone(class="form-control") }}
+                    </div>
+                    <div class="col-md-8">
+                        {{ form.department.label(class="form-label") }}
+                        {{ form.department(class="form-select") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.semester.label(class="form-label") }}
+                        {{ form.semester(class="form-control", type="number", min=1, max=10) }}
+                    </div>
+                    <div class="col-12">
+                        {{ form.bio.label(class="form-label") }}
+                        {{ form.bio(class="form-control", rows=3) }}
+                    </div>
+                </div>
+                <div class="text-end mt-4">
+                    {{ form.submit(class="btn btn-ev-primary px-4") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Browse Examinations{% endblock %}
+{% block page_title %}Examinations Catalog{% endblock %}
+{% block page_subtitle %}Search, filter, and book available examination sessions{% endblock %}
+
+{% block content %}
+<div class="ev-card p-4 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label">Search</label>
+            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Title, exam code, or course...">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Course</label>
+            <select name="course_id" class="form-select">
+                <option value="">All Courses</option>
+                {% for c in courses %}
+                <option value="{{ c.id }}" {{ 'selected' if course_id == c.id }}>{{ c.code }} — {{ c.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Exam Type</label>
+            <select name="exam_type" class="form-select">
+                <option value="">All Types</option>
+                {% for et in exam_types %}
+                <option value="{{ et }}" {{ 'selected' if exam_type == et }}>{{ et }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-ev-primary w-100">Filter</button>
+        </div>
+    </form>
+</div>
+
+{% if examinations %}
+<div class="row g-4">
+    {% for exam in examinations %}
+    {% set total_cap = exam.slots|sum(attribute='max_capacity') %}
+    {% set avail_cap = exam.slots|sum(attribute='available_seats') %}
+    {% set fill_pct = (((total_cap - avail_cap) / total_cap) * 100)|round|int if total_cap > 0 else 0 %}
+    <div class="col-md-6 col-xl-4">
+        <div class="ev-card ev-card-hover p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="ev-badge ev-badge-cyan">{{ exam.exam_type }}</span>
+                {% if exam.id in booked_exam_ids %}
+                    <span class="ev-badge ev-badge-success"><i class="bi bi-check2-circle"></i>Booked</span>
+                {% elif exam.can_book_slots(now) %}
+                    <span class="ev-badge ev-badge-purple"><span class="ev-live-dot"></span>Booking Open</span>
+                {% else %}
+                    <span class="ev-badge ev-badge-muted">{{ exam.status }}</span>
+                {% endif %}
+            </div>
+
+            <h2 class="h5 ev-display-font mb-1">{{ exam.title }}</h2>
+            <div class="small text-secondary mb-2">{{ exam.exam_code }} · {{ exam.course.code }} — {{ exam.course.title }}</div>
+            <p class="small text-secondary mb-3">{{ exam.description or 'Review details and slots.' }}</p>
+
+            {% if total_cap > 0 %}
+            <div class="mb-3">
+                <div class="d-flex justify-content-between small text-secondary mb-1">
+                    <span>Available Seats</span>
+                    <span class="text-info fw-semibold">{{ avail_cap }} / {{ total_cap }}</span>
+                </div>
+                <div class="ev-meter">
+                    <div class="ev-meter-fill" style="width: {{ fill_pct }}%;"></div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="small text-secondary mt-auto pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+                <span>{{ exam.slots|selectattr('status', 'equalto', 'OPEN')|list|length }} open slot(s)</span>
+                <a href="{{ url_for('student.examination_detail', exam_id=exam.id) }}" class="btn btn-ev-primary btn-sm">
+                    Details &amp; Slots
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="ev-empty-state">
+    <i class="bi bi-controller"></i>
+    <h2 class="h5">No Examinations Matched</h2>
+    <p class="text-secondary mb-0">Try clearing your search filters.</p>
+</div>
+{% endif %}
+{% endblock %}

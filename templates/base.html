@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}EXAMVERSE{% endblock %} | Examination Management Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="ev-body">
+<div class="ev-contour-bg" aria-hidden="true"></div>
+{% if current_user.is_authenticated %}
+<div class="ev-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="ev-sidebar">
+        <a href="{{ url_for('auth.index') }}" class="ev-brand">
+            <span class="ev-brand-icon"><i class="bi bi-hexagon-fill"></i></span>
+            <div>
+                <div class="ev-brand-title ev-display-font">EXAMVERSE</div>
+                <div class="ev-brand-sub">EMP Command</div>
+            </div>
+        </a>
+
+        {% include "_sidebar_nav.html" %}
+
+        <div class="mt-auto pt-3 border-top border-secondary border-opacity-25">
+            <div class="small text-secondary px-2">Signed in as</div>
+            <div class="px-2 fw-semibold text-truncate">{{ current_user.full_name }}</div>
+            <div class="px-2 mt-1">
+                <span class="ev-badge ev-badge-purple text-uppercase">{{ current_user.role }}</span>
+                <span class="small text-secondary ms-1">{{ current_user.user_code }}</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Mobile Offcanvas Sidebar -->
+    <div class="offcanvas offcanvas-start bg-dark text-light" tabindex="-1" id="mobileSidebar">
+        <div class="offcanvas-header border-bottom border-secondary border-opacity-25">
+            <h5 class="offcanvas-title ev-display-font">EXAMVERSE</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+            {% include "_sidebar_nav.html" %}
+        </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="ev-main-column">
+        <header class="ev-topbar d-flex align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-ev-ghost d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div>
+                    <h1 class="h5 mb-0 ev-display-font">{% block page_title %}Command Center{% endblock %}</h1>
+                    <div class="small text-secondary">{% block page_subtitle %}Academic Examination Operations{% endblock %}</div>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                {% if current_user.is_admin %}
+                <form action="{{ url_for('admin.search') }}" method="get" class="d-none d-md-flex">
+                    <div class="input-group input-group-sm">
+                        <input type="text" name="q" class="form-control" placeholder="Search student, examiner, exam...">
+                        <button class="btn btn-ev-ghost" type="submit"><i class="bi bi-search"></i></button>
+                    </div>
+                </form>
+                {% endif %}
+
+                <div class="dropdown">
+                    <button class="btn btn-ev-ghost dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle text-info"></i>
+                        <span class="d-none d-sm-inline">{{ current_user.full_name }}</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end ev-dropdown-menu">
+                        <li class="px-3 py-2 border-bottom border-secondary border-opacity-25">
+                            <div class="fw-semibold small">{{ current_user.full_name }}</div>
+                            <div class="text-secondary small">{{ current_user.email }}</div>
+                        </li>
+                        {% if current_user.is_student %}
+                        <li><a class="dropdown-item" href="{{ url_for('student.profile') }}"><i class="bi bi-person-badge me-2"></i>My Profile</a></li>
+                        {% endif %}
+                        <li>
+                            <form action="{{ url_for('auth.logout') }}" method="post">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="ev-content ev-animate-in">
+            {% include "_flashes.html" %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% else %}
+<nav class="navbar navbar-expand-lg ev-topbar">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 text-light" href="{{ url_for('auth.index') }}">
+            <span class="ev-brand-icon" style="width:34px;height:34px;font-size:1rem;"><i class="bi bi-hexagon-fill"></i></span>
+            <span class="ev-display-font fw-bold">EXAMVERSE</span>
+        </a>
+        <button class="navbar-toggler border-secondary text-light" type="button" data-bs-toggle="collapse" data-bs-target="#publicNavbar" aria-controls="publicNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse justify-content-end mt-2 mt-lg-0" id="publicNavbar">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ url_for('auth.login') }}" class="btn btn-ev-ghost btn-sm">Sign In</a>
+                <a href="{{ url_for('auth.register_student') }}" class="btn btn-ev-primary btn-sm">Student Register</a>
+                <a href="{{ url_for('auth.register_examiner') }}" class="btn btn-ev-cyan btn-sm">Examiner Apply</a>
+            </div>
+        </div>
+    </div>
+</nav>
+<main class="container py-4 ev-animate-in">
+    {% include "_flashes.html" %}
+    {% block public_content %}{% endblock %}
+</main>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

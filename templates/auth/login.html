@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
+{% block public_content %}
+<div class="row justify-content-center align-items-stretch py-4 g-4">
+    <div class="col-md-6 col-lg-5 ev-animate-in">
+        <div class="ev-card p-4 p-md-5 h-100">
+            <div class="text-center mb-4">
+                <div class="ev-orbit-emblem mx-auto mb-3">
+                    <span class="ev-orbit-ring"><span class="ev-orbit-dot"></span></span>
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <h1 class="h3 ev-display-font fw-bold mb-1">Portal Sign In</h1>
+                <p class="small text-secondary mb-0">Authenticate to enter your EXAMVERSE command deck</p>
+            </div>
+
+            <form method="post" novalidate>
+                {{ form.hidden_tag() }}
+                <div class="mb-3">
+                    {{ form.email.label(class="form-label") }}
+                    {{ form.email(class="form-control", placeholder="name@examverse.edu") }}
+                    {% for error in form.email.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                <div class="mb-4">
+                    {{ form.password.label(class="form-label") }}
+                    {{ form.password(class="form-control", placeholder="Enter password") }}
+                    {% for error in form.password.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                <div class="d-grid">
+                    {{ form.submit(class="btn btn-ev-primary btn-lg") }}
+                </div>
+            </form>
+
+            <div class="mt-4 pt-3 border-top border-secondary border-opacity-25 text-center small text-secondary">
+                New to EXAMVERSE?
+                <a href="{{ url_for('auth.register_student') }}" class="text-info text-decoration-none fw-semibold">Register as Student</a>
+                or
+                <a href="{{ url_for('auth.register_examiner') }}" class="text-light text-decoration-none fw-semibold">Apply as Examiner</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-5 ev-animate-in ev-delay-1">
+        <div class="ev-card p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h6 ev-display-font text-uppercase text-info mb-0">
+                        <i class="bi bi-key me-2"></i>Local Demo Credentials
+                    </h2>
+                    <span class="ev-badge ev-badge-success"><span class="ev-live-dot"></span>Seeded</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table ev-table table-sm small">
+                        <thead>
+                            <tr>
+                                <th>Role</th>
+                                <th>Email</th>
+                                <th>Password</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="ev-badge ev-badge-purple">Admin</span></td>
+                                <td><code>admin@examverse.edu</code></td>
+                                <td><code>Admin@123</code></td>
+                            </tr>
+                            <tr>
+                                <td><span class="ev-badge ev-badge-cyan">Examiner</span></td>
+                                <td><code>elena.vance@examverse.edu</code></td>
+                                <td><code>Examiner@123</code></td>
+                            </tr>
+                            <tr>
+                                <td><span class="ev-badge ev-badge-warning">Pending</span></td>
+                                <td><code>priya.nair@examverse.edu</code></td>
+                                <td><code>Examiner@123</code></td>
+                            </tr>
+                            <tr>
+                                <td><span class="ev-badge ev-badge-success">Student</span></td>
+                                <td><code>aarav.sharma@examverse.edu</code></td>
+                                <td><code>Student@123</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 mt-3">
+                <div class="small fw-semibold text-light mb-1"><i class="bi bi-lock text-info me-1"></i>Role Security Policy</div>
+                <p class="small text-secondary mb-0">
+                    Administrator registration is disabled. New examiners remain pending until approved by Admin. All actions execute via server-side CSRF-protected Flask routes.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

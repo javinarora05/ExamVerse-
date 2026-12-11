@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Published Results{% endblock %}
+{% block page_title %}Results & Scorecards{% endblock %}
+{% block page_subtitle %}View published grades, rubric scores, and examiner feedback{% endblock %}
+
+{% block content %}
+{% if published %}
+<div class="row g-4 mb-4">
+    {% for ev in published %}
+    <div class="col-lg-6">
+        <div class="ev-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <span class="ev-badge ev-badge-cyan">{{ ev.examination.exam_type }}</span>
+                    <span class="small text-secondary ms-1">{{ ev.examination.exam_code }}</span>
+                </div>
+                <span class="ev-badge ev-badge-purple fs-6">Grade {{ ev.grade }}</span>
+            </div>
+            <h2 class="h5 ev-display-font mb-1">{{ ev.examination.title }}</h2>
+            <div class="small text-secondary mb-3">Evaluated by {{ ev.examiner.full_name }} on {{ ev.evaluated_at.strftime('%b %d, %Y') }}</div>
+
+            <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 mb-3 d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="small text-secondary">Total Score</div>
+                    <div class="h4 mb-0 ev-display-font text-info">{{ ev.total_marks }} / {{ ev.max_marks }}</div>
+                </div>
+                <div class="text-end">
+                    <div class="small text-secondary">Percentage</div>
+                    <div class="h4 mb-0 ev-display-font">{{ ev.percentage }}%</div>
+                </div>
+            </div>
+
+            {% if ev.criterion_scores %}
+            <div class="small mb-3">
+                <div class="fw-semibold text-secondary mb-1">Rubric Breakdown</div>
+                {% for cs in ev.criterion_scores %}
+                <div class="d-flex justify-content-between py-1 border-bottom border-secondary border-opacity-25">
+                    <span>{{ cs.rubric.criterion_name }}</span>
+                    <span class="fw-semibold">{{ cs.marks_awarded }} / {{ cs.rubric.max_marks }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="small text-secondary mb-3">
+                <strong class="text-light">Examiner Remarks:</strong> {{ ev.remarks }}
+            </div>
+
+            <div class="text-end">
+                <a href="{{ url_for('student.scorecard', evaluation_id=ev.id) }}" class="btn btn-ev-ghost btn-sm">
+                    <i class="bi bi-file-earmark-text me-1"></i>Official Scorecard
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="ev-empty-state mb-4">
+    <i class="bi bi-trophy"></i>
+    <h2 class="h5">No Published Results Yet</h2>
+    <p class="text-secondary mb-0">Once examiners grade your session and the administrator publishes results, they will appear here.</p>
+</div>
+{% endif %}
+
+{% if pending_evals %}
+<div class="ev-card p-4">
+    <h2 class="h6 ev-display-font text-secondary mb-3">Awaiting Evaluation / Publication ({{ pending_evals|length }})</h2>
+    <div class="d-grid gap-2">
+        {% for b in pending_evals %}
+        <div class="p-2 rounded bg-dark bg-opacity-50 border border-secondary border-opacity-25 d-flex justify-content-between small">
+            <span>{{ b.examination.title }} ({{ b.booking_reference }})</span>
+            <span class="ev-badge ev-badge-warning">Pending Publication</span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

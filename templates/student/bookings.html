@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}My Bookings{% endblock %}
+{% block page_title %}Bookings & History{% endblock %}
+{% block page_subtitle %}Manage active reservations and inspect preserved cancellation history{% endblock %}
+
+{% block content %}
+<div class="ev-card p-4 mb-4">
+    <h2 class="h5 ev-display-font mb-3"><i class="bi bi-ticket-detailed text-info me-2"></i>Active & Completed Bookings ({{ active_bookings|length }})</h2>
+    {% if active_bookings %}
+    <div class="table-responsive">
+        <table class="table ev-table">
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Examination</th>
+                    <th>Slot & Venue</th>
+                    <th>Examiner</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in active_bookings %}
+                <tr>
+                    <td>
+                        <div class="fw-bold text-info">{{ b.booking_reference }}</div>
+                        <div class="small text-secondary">{{ b.booked_at.strftime('%Y-%m-%d %H:%M') }}</div>
+                    </td>
+                    <td>
+                        <div class="fw-semibold">{{ b.examination.title }}</div>
+                        <div class="small text-secondary">{{ b.examination.exam_code }} · {{ b.examination.exam_type }}</div>
+                    </td>
+                    <td class="small">
+                        <div>{{ b.slot.slot_code }} · {{ b.slot.slot_date }} {{ b.slot.start_time.strftime('%H:%M') }}</div>
+                        <div class="text-secondary">{{ b.slot.venue }}</div>
+                    </td>
+                    <td class="small">{{ b.slot.examiner.full_name }}</td>
+                    <td>
+                        <span class="ev-badge ev-badge-{{ 'success' if b.status in ('BOOKED', 'COMPLETED') else 'cyan' }}">{{ b.status }}</span>
+                    </td>
+                    <td class="text-end">
+                        {% if b.status in ('BOOKED', 'RESCHEDULED') and b.examination.can_cancel_booking(now) and b.evaluation is none %}
+                        <form action="{{ url_for('student.cancel_booking', booking_id=b.id) }}" method="post" class="d-inline-flex gap-1">
+                            {{ cancel_form.hidden_tag() }}
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                        </form>
+                        {% else %}
+                            <span class="small text-secondary">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="ev-empty-state">
+        <i class="bi bi-ticket-perforated"></i>
+        <h3 class="h6">No Active Bookings</h3>
+        <p class="small text-secondary mb-3">Browse open examinations to reserve your slot.</p>
+        <a href="{{ url_for('student.examinations') }}" class="btn btn-ev-primary btn-sm">Browse Examinations</a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="ev-card p-4">
+    <h2 class="h5 ev-display-font mb-3"><i class="bi bi-clock-history text-secondary me-2"></i>Cancelled Booking History ({{ cancelled_bookings|length }})</h2>
+    {% if cancelled_bookings %}
+    <div class="table-responsive">
+        <table class="table ev-table table-sm">
+            <thead>
+                <tr><th>Reference</th><th>Examination</th><th>Original Slot</th><th>Cancelled At</th><th>Reason</th></tr>
+            </thead>
+            <tbody>
+                {% for cb in cancelled_bookings %}
+                <tr>
+                    <td class="text-info fw-semibold">{{ cb.booking_reference }}</td>
+                    <td>{{ cb.examination.title }}</td>
+                    <td class="small">{{ cb.slot.slot_code }} ({{ cb.slot.slot_date }})</td>
+                    <td class="small text-secondary">{{ cb.cancelled_at.strftime('%Y-%m-%d %H:%M') if cb.cancelled_at else '—' }}</td>
+                    <td class="small text-secondary">{{ cb.cancellation_reason or '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="small text-secondary mb-0">No cancelled bookings in your history.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Admin Command Deck{% endblock %}
+{% block page_subtitle %}Institution-wide courses, examination windows, approvals, and live bookings{% endblock %}
+
+{% block content %}
+<div class="ev-card p-4 mb-4 ev-animate-in">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+            <span class="ev-badge ev-badge-cyan mb-2"><span class="ev-live-dot"></span>SYSTEM TELEMETRY ONLINE</span>
+            <h2 class="h4 ev-display-font fw-bold mb-1">Examination Operations Center</h2>
+            <p class="small text-secondary mb-0">
+                {{ stats.active_bookings }} active reservation(s) running across {{ stats.total_slots }} scheduled slot(s).
+                {% if stats.pending_examiners > 0 %}
+                    <span class="text-warning fw-semibold">{{ stats.pending_examiners }} examiner application(s) awaiting review.</span>
+                {% endif %}
+            </p>
+        </div>
+        <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
+            <a href="{{ url_for('admin.create_course') }}" class="btn btn-ev-ghost btn-sm"><i class="bi bi-journal-plus me-1"></i>New Course</a>
+            <a href="{{ url_for('admin.create_examination') }}" class="btn btn-ev-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New Examination</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4 ev-animate-in ev-delay-1">
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="ev-stat-card h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="ev-stat-icon"><i class="bi bi-journal-code"></i></span>
+            </div>
+            <div class="ev-stat-value">{{ stats.total_courses }}</div>
+            <div class="ev-stat-label">Courses</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="ev-stat-card h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="ev-stat-icon cyan"><i class="bi bi-cpu"></i></span>
+            </div>
+            <div class="ev-stat-value">{{ stats.total_examinations }}</div>
+            <div class="ev-stat-label">Examinations</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="ev-stat-card h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="ev-stat-icon amber"><i class="bi bi-person-badge"></i></span>
+            </div>
+            <div class="ev-stat-value">{{ stats.total_examiners }}</div>
+            <div class="ev-stat-label">Examiners</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="ev-stat-card h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="ev-stat-icon emerald"><i class="bi bi-mortarboard"></i></span>
+            </div>
+            <div class="ev-stat-value">{{ stats.total_students }}</div>
+            <div class="ev-stat-label">Students</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="ev-stat-card h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="ev-stat-icon cyan"><i class="bi bi-calendar2-week"></i></span>
+            </div>
+            <div class="ev-stat-value">{{ stats.total_slots }}</div>
+            <div class="ev-stat-label">Exam Slots</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="ev-stat-card h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="ev-stat-icon"><i class="bi bi-ticket-perforated"></i></span>
+            </div>
+            <div class="ev-stat-value">{{ stats.total_bookings }}</div>
+            <div class="ev-stat-label">Bookings</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 ev-animate-in ev-delay-2">
+    <div class="col-lg-7">
+        <div class="ev-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 ev-display-font mb-0"><i class="bi bi-lightning text-info me-2"></i>Recent Examinations</h2>
+                <a href="{{ url_for('admin.examinations') }}" class="btn btn-ev-ghost btn-sm">View All</a>
+            </div>
+            {% if recent_examinations %}
+            <div class="table-responsive">
+                <table class="table ev-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Exam</th>
+                            <th>Type</th>
+                            <th>Windows</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exam in recent_examinations %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ exam.title }}</div>
+                                <div class="small text-secondary">{{ exam.exam_code }} · {{ exam.course.code }}</div>
+                            </td>
+                            <td><span class="ev-badge ev-badge-cyan">{{ exam.exam_type }}</span></td>
+                            <td class="small">
+                                <div>Slots: <span class="text-{{ 'success' if exam.slot_creation_open else 'danger' }}">{{ 'Open' if exam.slot_creation_open else 'Closed' }}</span></div>
+                                <div>Book: <span class="text-{{ 'success' if exam.booking_open else 'danger' }}">{{ 'Open' if exam.booking_open else 'Closed' }}</span></div>
+                            </td>
+                            <td>
+                                <span class="ev-badge ev-badge-{{ 'success' if exam.status == 'Active' else ('purple' if exam.status == 'Completed' else 'muted') }}">{{ exam.status }}</span>
+                            </td>
+                            <td class="text-end">
+                                <a href="{{ url_for('admin.examination_detail', exam_id=exam.id) }}" class="btn btn-ev-ghost btn-sm">Manage</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="ev-empty-state">
+                <i class="bi bi-cpu"></i>
+                <p class="text-secondary mb-0">No examinations configured yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="ev-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 ev-display-font mb-0">
+                    <i class="bi bi-person-exclamation text-warning me-2"></i>Pending Approvals
+                </h2>
+                <span class="ev-badge ev-badge-warning">{{ stats.pending_examiners }} pending</span>
+            </div>
+            {% if pending_examiner_list %}
+                <div class="d-grid gap-2">
+                    {% for ex in pending_examiner_list %}
+                    <div class="p-3 rounded-3 border border-secondary border-opacity-25 bg-dark bg-opacity-40 d-flex justify-content-between align-items-center gap-2">
+                        <div>
+                            <div class="fw-semibold">{{ ex.full_name }}</div>
+                            <div class="small text-secondary">{{ ex.examiner_profile.employee_id }} · {{ ex.examiner_profile.department }}</div>
+                        </div>
+                        <form action="{{ url_for('admin.approve_examiner', user_id=ex.id) }}" method="post">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-ev-cyan btn-sm">Approve</button>
+                        </form>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="small text-secondary mb-0">All examiner applications have been reviewed.</p>
+            {% endif %}
+        </div>
+
+        <div class="ev-card p-4">
+            <h2 class="h5 ev-display-font mb-3"><i class="bi bi-bar-chart-line text-info me-2"></i>Exam Breakdown</h2>
+            {% set total_ex = stats.total_examinations if stats.total_examinations > 0 else 1 %}
+            <div class="d-grid gap-3">
+                {% for etype, count in exam_type_counts %}
+                {% set pct = ((count / total_ex) * 100)|round|int %}
+                <div>
+                    <div class="d-flex justify-content-between align-items-center small mb-1">
+                        <span class="fw-semibold">{{ etype }}</span>
+                        <span class="text-info fw-semibold">{{ count }} ({{ pct }}%)</span>
+                    </div>
+                    <div class="ev-meter">
+                        <div class="ev-meter-fill" style="width: {{ pct }}%;"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="ev-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 ev-display-font mb-0"><i class="bi bi-activity text-info me-2"></i>Recent Booking &amp; Audit Activity</h2>
+                <a href="{{ url_for('admin.history') }}" class="btn btn-ev-ghost btn-sm">Full History</a>
+            </div>
+            {% if recent_logs %}
+            <div class="table-responsive">
+                <table class="table ev-table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Timestamp (UTC)</th>
+                            <th>Action</th>
+                            <th>Actor</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in recent_logs %}
+                        <tr>
+                            <td class="small text-secondary">{{ log.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td><span class="ev-badge ev-badge-cyan">{{ log.action }}</span></td>
+                            <td class="small">{{ log.actor.full_name if log.actor else 'System' }}</td>
+                            <td class="small text-secondary">{{ log.details }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-secondary small mb-0">No audit records yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

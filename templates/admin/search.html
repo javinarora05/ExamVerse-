@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Global Search{% endblock %}
+{% block page_title %}Unified Directory Search{% endblock %}
+{% block page_subtitle %}Search across students, examiners, and examinations by name or ID{% endblock %}
+
+{% block content %}
+<div class="ev-card p-4 mb-4">
+    <form method="get" class="d-flex gap-2">
+        <input type="text" name="q" value="{{ q }}" class="form-control form-control-lg" placeholder="Enter student name/roll, examiner ID/name, or exam code/title...">
+        <button type="submit" class="btn btn-ev-primary px-4">Search</button>
+    </form>
+</div>
+
+{% if q %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="ev-card p-4 h-100">
+            <h2 class="h6 ev-display-font text-info mb-3">Students ({{ students_found|length }})</h2>
+            {% if students_found %}
+                <div class="d-grid gap-2">
+                {% for s in students_found %}
+                    <div class="p-2 rounded bg-dark bg-opacity-50 border border-secondary border-opacity-25">
+                        <div class="fw-semibold">{{ s.full_name }}</div>
+                        <div class="small text-secondary">{{ s.user_code }} · {{ s.student_profile.roll_number }}</div>
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}<p class="small text-secondary mb-0">No matching students.</p>{% endif %}
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="ev-card p-4 h-100">
+            <h2 class="h6 ev-display-font text-info mb-3">Examiners ({{ examiners_found|length }})</h2>
+            {% if examiners_found %}
+                <div class="d-grid gap-2">
+                {% for ex in examiners_found %}
+                    <div class="p-2 rounded bg-dark bg-opacity-50 border border-secondary border-opacity-25">
+                        <div class="fw-semibold">{{ ex.full_name }}</div>
+                        <div class="small text-secondary">{{ ex.user_code }} · {{ ex.examiner_profile.employee_id }} ({{ ex.examiner_profile.approval_status }})</div>
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}<p class="small text-secondary mb-0">No matching examiners.</p>{% endif %}
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="ev-card p-4 h-100">
+            <h2 class="h6 ev-display-font text-info mb-3">Examinations ({{ exams_found|length }})</h2>
+            {% if exams_found %}
+                <div class="d-grid gap-2">
+                {% for exam in exams_found %}
+                    <a href="{{ url_for('admin.examination_detail', exam_id=exam.id) }}" class="p-2 rounded bg-dark bg-opacity-50 border border-secondary border-opacity-25 text-decoration-none text-light">
+                        <div class="fw-semibold">{{ exam.title }}</div>
+                        <div class="small text-secondary">{{ exam.exam_code }} · {{ exam.exam_type }}</div>
+                    </a>
+                {% endfor %}
+                </div>
+            {% else %}<p class="small text-secondary mb-0">No matching examinations.</p>{% endif %}
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="ev-empty-state">
+    <i class="bi bi-search"></i>
+    <h2 class="h5">Enter a Query</h2>
+    <p class="text-secondary mb-0">Search across all students, examiners, and examinations simultaneously.</p>
+</div>
+{% endif %}
+{% endblock %}

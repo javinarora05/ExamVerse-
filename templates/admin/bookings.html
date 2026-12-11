@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}All Bookings{% endblock %}
+{% block page_title %}Bookings & Rescheduling{% endblock %}
+{% block page_subtitle %}Inspect active, rescheduled, completed, and cancelled reservations{% endblock %}
+
+{% block content %}
+<div class="ev-card p-4 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label">Search</label>
+            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Booking ref, student name/ID, or exam...">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select">
+                <option value="">All Statuses</option>
+                {% for st in ['BOOKED', 'RESCHEDULED', 'COMPLETED', 'CANCELLED'] %}
+                <option value="{{ st }}" {{ 'selected' if status == st }}>{{ st }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-ev-primary">Filter</button>
+            <a href="{{ url_for('admin.bookings') }}" class="btn btn-ev-ghost">Reset</a>
+        </div>
+    </form>
+</div>
+
+{% if bookings %}
+<div class="ev-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table ev-table">
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Student</th>
+                    <th>Examination</th>
+                    <th>Slot & Examiner</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td>
+                        <div class="fw-bold text-info">{{ b.booking_reference }}</div>
+                        <div class="small text-secondary">{{ b.booked_at.strftime('%Y-%m-%d %H:%M') }}</div>
+                    </td>
+                    <td>
+                        <div class="fw-semibold">{{ b.student.full_name }}</div>
+                        <div class="small text-secondary">{{ b.student.user_code }}</div>
+                    </td>
+                    <td>
+                        <div class="fw-semibold">{{ b.examination.title }}</div>
+                        <div class="small text-secondary">{{ b.examination.exam_code }}</div>
+                    </td>
+                    <td class="small">
+                        <div>{{ b.slot.slot_code }} · {{ b.slot.slot_date }} {{ b.slot.start_time.strftime('%H:%M') }}</div>
+                        <div class="text-secondary">{{ b.slot.examiner.full_name }}</div>
+                    </td>
+                    <td>
+                        <span class="ev-badge ev-badge-{{ 'success' if b.status in ('BOOKED', 'COMPLETED') else ('cyan' if b.status == 'RESCHEDULED' else 'danger') }}">
+                            {{ b.status }}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        {% if b.status in ('BOOKED', 'RESCHEDULED') and b.evaluation is none %}
+                        <a href="{{ url_for('admin.reschedule_booking', booking_id=b.id) }}" class="btn btn-ev-ghost btn-sm">Reschedule</a>
+                        {% else %}
+                        <span class="small text-secondary">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="ev-empty-state">
+    <i class="bi bi-ticket-perforated"></i>
+    <h2 class="h5">No Bookings Found</h2>
+</div>
+{% endif %}
+{% endblock %}

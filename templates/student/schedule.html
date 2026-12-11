@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Examination Schedule{% endblock %}
+{% block page_title %}Upcoming Examination Schedule{% endblock %}
+{% block page_subtitle %}Chronological timeline of your confirmed sessions{% endblock %}
+
+{% block content %}
+{% if upcoming %}
+<div class="row g-3">
+    {% for b in upcoming %}
+    <div class="col-md-6">
+        <div class="ev-card ev-card-hover p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="ev-badge ev-badge-cyan">{{ b.slot.slot_date.strftime('%A, %b %d, %Y') }}</span>
+                <span class="ev-badge ev-badge-success">{{ b.status }}</span>
+            </div>
+            <h2 class="h5 ev-display-font mb-1">{{ b.examination.title }}</h2>
+            <div class="small text-secondary mb-3">{{ b.examination.exam_code }} · {{ b.examination.exam_type }} · Ref {{ b.booking_reference }}</div>
+            <div class="small d-grid gap-1 text-secondary">
+                <div><i class="bi bi-clock text-info me-2"></i>{{ b.slot.start_time.strftime('%H:%M') }} – {{ b.slot.end_time.strftime('%H:%M') }}</div>
+                <div><i class="bi bi-geo-alt text-info me-2"></i>{{ b.slot.venue }}</div>
+                <div><i class="bi bi-person-badge text-info me-2"></i>Examiner: {{ b.slot.examiner.full_name }}</div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="ev-empty-state">
+    <i class="bi bi-calendar-event"></i>
+    <h2 class="h5">Your Schedule Is Clear</h2>
+    <p class="text-secondary mb-3">Book an examination slot to populate your personal calendar.</p>
+    <a href="{{ url_for('student.examinations') }}" class="btn btn-ev-primary">Find Examinations</a>
+</div>
+{% endif %}
+{% endblock %}

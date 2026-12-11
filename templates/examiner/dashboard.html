@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Examiner Dashboard{% endblock %}
+{% block page_title %}Examiner Command Deck{% endblock %}
+{% block page_subtitle %}Manage assigned examinations, slot capacity, and rubric evaluations{% endblock %}
+
+{% block content %}
+{% set approval = current_user.examiner_profile.approval_status if current_user.examiner_profile else 'pending' %}
+<div class="ev-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3 ev-animate-in">
+    <div class="d-flex align-items-center gap-3">
+        <div class="ev-orbit-emblem mb-0" style="width:52px;height:52px;font-size:1.25rem;">
+            <span class="ev-orbit-ring"><span class="ev-orbit-dot"></span></span>
+            <i class="bi bi-shield-check"></i>
+        </div>
+        <div>
+            <div class="fw-semibold d-flex align-items-center gap-2">
+                <span>Account Approval Status:</span>
+                <span class="ev-badge ev-badge-{{ 'success' if approval == 'approved' else ('warning' if approval == 'pending' else 'danger') }}">
+                    {% if approval == 'approved' %}<span class="ev-live-dot"></span>{% endif %}
+                    {{ approval|upper }}
+                </span>
+            </div>
+            <div class="small text-secondary mt-1">
+                {% if approval == 'approved' %}
+                    You are authorized to create examination slots and evaluate booked students.
+                {% elif approval == 'pending' %}
+                    Your faculty account is awaiting Administrator approval. Slot creation and grading are locked until approved.
+                {% else %}
+                    Your examiner privileges have been deactivated. Contact an Administrator.
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% if current_user.is_approved_examiner %}
+    <a href="{{ url_for('examiner.create_slot') }}" class="btn btn-ev-cyan">
+        <i class="bi bi-calendar-plus me-1"></i>Create Slot
+    </a>
+    {% endif %}
+</div>
+
+<div class="row g-3 mb-4 ev-animate-in ev-delay-1">
+    <div class="col-6 col-lg-3">
+        <div class="ev-stat-card">
+            <span class="ev-stat-icon mb-2"><i class="bi bi-clipboard2-check"></i></span>
+            <div class="ev-stat-value">{{ stats.assigned_examinations }}</div>
+            <div class="ev-stat-label">Assigned Exams</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="ev-stat-card">
+            <span class="ev-stat-icon cyan mb-2"><i class="bi bi-calendar2-week"></i></span>
+            <div class="ev-stat-value">{{ stats.created_slots }}</div>
+            <div class="ev-stat-label">Created Slots</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="ev-stat-card">
+            <span class="ev-stat-icon emerald mb-2"><i class="bi bi-people"></i></span>
+            <div class="ev-stat-value">{{ stats.total_students_booked }}</div>
+            <div class="ev-stat-label">Students Booked</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="ev-stat-card">
+            <span class="ev-stat-icon amber mb-2"><i class="bi bi-hourglass-split"></i></span>
+            <div class="ev-stat-value">{{ stats.pending_evaluations }}</div>
+            <div class="ev-stat-label">Pending Evaluations</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 ev-animate-in ev-delay-2">
+    <div class="col-lg-6">
+        <div class="ev-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 ev-display-font mb-0">Assigned Examinations</h2>
+                <a href="{{ url_for('examiner.examinations') }}" class="btn btn-ev-ghost btn-sm">View All</a>
+            </div>
+            {% if assigned_exams %}
+                <div class="d-grid gap-3">
+                {% for exam in assigned_exams %}
+                    <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-semibold">{{ exam.title }}</span>
+                            <span class="ev-badge ev-badge-cyan">{{ exam.exam_type }}</span>
+                        </div>
+                        <div class="small text-secondary mt-1">{{ exam.exam_code }} · {{ exam.course.code }}</div>
+                        <div class="small mt-2 d-flex justify-content-between align-items-center">
+                            <span>
+                                Slot Window:
+                                {% if exam.can_create_slots(now) %}
+                                    <span class="text-success fw-semibold">Open until {{ exam.slot_creation_end.strftime('%b %d %H:%M') }}</span>
+                                {% else %}
+                                    <span class="text-warning">Closed</span>
+                                {% endif %}
+                            </span>
+                            <span class="text-secondary">{{ exam.rubrics|length }} rubric(s)</span>
+                        </div>
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}
+                <p class="small text-secondary mb-0">No examinations assigned yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="ev-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 ev-display-font mb-0">Pending Evaluations</h2>
+                {% if current_user.is_approved_examiner %}
+                <a href="{{ url_for('examiner.evaluations') }}" class="btn btn-ev-ghost btn-sm">All Evaluations</a>
+                {% endif %}
+            </div>
+            {% if pending_evaluations %}
+                <div class="d-grid gap-2">
+                {% for b in pending_evaluations %}
+                    <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 d-flex justify-content-between align-items-center gap-2">
+                        <div>
+                            <div class="fw-semibold">{{ b.student.full_name }}</div>
+                            <div class="small text-secondary">{{ b.examination.exam_code }} · Slot {{ b.slot.slot_code }}</div>
+                        </div>
+                        {% if current_user.is_approved_examiner %}
+                        <a href="{{ url_for('examiner.evaluate_student', booking_id=b.id) }}" class="btn btn-ev-primary btn-sm">Evaluate</a>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}
+                <p class="small text-secondary mb-0">No pending student evaluations.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

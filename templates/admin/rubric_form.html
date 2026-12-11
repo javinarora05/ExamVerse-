@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Edit Rubric — {{ exam.exam_code }}{% endblock %}
+{% block page_title %}Edit Rubric Criterion{% endblock %}
+{% block page_subtitle %}{{ exam.title }} ({{ exam.exam_code }}){% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="ev-card p-4">
+            <form method="post" novalidate>
+                {{ form.hidden_tag() }}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        {{ form.criterion_name.label(class="form-label") }}
+                        {{ form.criterion_name(class="form-control") }}
+                        {% for e in form.criterion_name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form.max_marks.label(class="form-label") }}
+                        {{ form.max_marks(class="form-control", type="number") }}
+                        {% for e in form.max_marks.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form.display_order.label(class="form-label") }}
+                        {{ form.display_order(class="form-control", type="number") }}
+                        {% for e in form.display_order.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-12">
+                        {{ form.description.label(class="form-label") }}
+                        {{ form.description(class="form-control", rows=3) }}
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{{ url_for('admin.examination_detail', exam_id=exam.id) }}" class="btn btn-ev-ghost">Cancel</a>
+                    <button type="submit" class="btn btn-ev-primary px-4">Update Criterion</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
